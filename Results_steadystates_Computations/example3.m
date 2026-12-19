@@ -6,7 +6,7 @@ e2VV = 1;
 
 
 eeta       = 1.5;          % 1.5the curvature on the disutility of labor  1-4
-bbeta      = 0.95;       % disocunt factor 
+bbeta      = 0.9879;       % disocunt factor 
 ssigmaTFP  = 0.08 ;        % standard deviation of TFP shock
 rrhoTFP    = 0.98;       % quarterly autocorrelation of TFP shock
 zz         = 1;
@@ -17,39 +17,38 @@ inzz = 1;
 ddeltaCov = -0.0017;
 %ssp_elas          =  0.076580  ;               % CPS estimated  (robust and with County and year FE)
 %ssp_elas          =   0.087  ;               % CPS estimated  (robust and with County and year FE)
-ssp_elas          =   0.119  ;               % CPS estimated  (robust and with County and year FE)
+ssp_elas          =   -0.28  ;               % CPS estimated  (robust and with County and year FE)
 ssp               = (1/(1+ssp_elas))        % CPS
 
 %sigmaparam_elas   = 0.03924;                 % CPS estimated  (!!!! not robust and with County and year FE)
 %sigmaparam_elas   = 0.026;                 % CPS estimated  (!!!! not robust and with County and year FE)
-sigmaparam_elas   = 0.047;                 % CPS estimated  (!!!! not robust and with County and year FE)
+sigmaparam_elas   = -0.460;                 % CPS estimated  (!!!! not robust and with County and year FE)
 ssigmaparam       = (1/(sigmaparam_elas +1)) % CPS
 
 %xiparam_elas  = 0.07146;                       % CPS estimated  (robust and with County and year FE)
 %xiparam_elas  = 0.097;                       % CPS estimated  (robust and with County and year FE)
-xiparam_elas  = 0.133;                       % CPS estimated  (robust and with County and year FE)
+xiparam_elas  = -0.620;                      % CPS estimated  (robust and with County and year FE)
 xiparam =(1/(xiparam_elas+1))               % CPS
 
 %varrho_elas      = 0.14092;                     % CPS estimated (robust  with and without County and year FE)
 %varrho_elas      = 0.115;                     % CPS estimated (robust  with and without County and year FE)
-varrho_elas      = 0.118;                     % CPS estimated (robust  with and without County and year FE)
+varrho_elas      = -0.073;                     % CPS estimated (robust  with and without County and year FE)
 varrho           = 1/(varrho_elas +1)         % CPS 
 
 %upsilon_elas     = 0.11723 ;                    % CPS estimated (!!!!!not robust and with County and year FE)
 %upsilon_elas     = 0.134 ;                    % CPS estimated (!!!!!not robust and with County and year FE)
-upsilon_elas     = 0.167 ;                    % CPS estimated (!!!!!not robust and with County and year FE)
+upsilon_elas     = -0.073 ;                    % CPS estimated (!!!!!not robust and with County and year FE)
 upsilon          = 1/(upsilon_elas +1)        % CPS 
 
 %varepsilon_elas  = 0.05898;                      % CPS estimated (!!!!!not robust and with County and year FE)
 %varepsilon_elas  = 0.109;                      % CPS estimated (!!!!!not robust and with County and year FE)
-varepsilon_elas  = 0.126;                      % CPS estimated (!!!!!not robust and with County and year FE)
+varepsilon_elas  = -0.073;                      % CPS estimated (!!!!!not robust and with County and year FE)
 varepsilon       = 1/(varepsilon_elas +1)      % CPS 
 
 %zetaparam_elas   = 0.11216;                      % CPS estimated (not robust (significant only) without County and year FE)
 %zetaparam_elas   = 0.167;                      % CPS estimated (not robust (significant only) without County and year FE)
-zetaparam_elas   = 0.187;                      % CPS estimated (not robust (significant only) without County and year FE)
+zetaparam_elas   = -0.073;                      % CPS estimated (not robust (significant only) without County and year FE)
 zetaparam        = 1/(zetaparam_elas +1)       % CPS
-
 
 rs               = (1/bbeta)-1;
 rsV               = (1/bbeta)-1;
@@ -58,9 +57,9 @@ rsVV               = (1/bbeta)-1;
 zma = 0.5;
 zya = 0.5;
 
-e_m = 0.95;   % employmnent rate
-e_mV = 0.95; 
-e_mVV = 0.95; 
+e_m = 0.96;   % employmnent rate
+e_mV = 0.96; 
+e_mVV = 0.96; 
 
 u_m = 1 - e_m;   %%  before covid between 3-4 % , during covid reaches 14%
 u_mV = 1 - e_m;
@@ -73,33 +72,34 @@ de = 0.025;
 ddelta_K = 0.025;
 
 
-aalpha      = 0.25;       % CPS youth labor share  0.232/(0.232+0.692)= 0.25
+aalpha      = 0.2376;       % CPS youth labor share  0.232/(0.232+0.692)= 0.25
 % middle aged
-theta_hf  = 0.07;    % CPS high skill foreign labor share
-theta_hn  = 0.35;    % CPS high skill native labor share
-theta_lf  = 0.11;    % CPS low skill foreign labor share
-theta_ln  = 0.47;    % CPS low skill native labor share
+theta_hf  = 0.0959;    % CPS high skill foreign labor share
+theta_hn  = 0.3620;    % CPS high skill native labor share
+theta_lf  = 0.1236;    % CPS low skill foreign labor share
+theta_ln  = 0.4185;    % CPS low skill native labor share
 
 % Youth Labor supply
 
-phi_hf    = 0.04;      % CPS high skill foreign labor share
-phi_hn    = 0.25;      % CPS high skill native labor share
-phi_lf    = 0.08;      % CPS low skill foreign labor share
-phi_ln    = 0.64;      % CPS low skill native labor share
+phi_hf    = 0.0471;      % CPS high skill foreign labor share
+phi_hn    = 0.2877;      % CPS high skill native labor share
+phi_lf    = 0.0827;      % CPS low skill foreign labor share
+phi_ln    = 0.5824;      % CPS low skill native labor share
 
-N_forcef =1.428100000000000;
+
+
+N_forcef =1.728100000000000;  % 1.428100000000000     :     1.828100000000000; 
 
 lambdacf = 0.040120000000000;
 Tax = 0.3 ; %tax on income
 
-alpha_cob =0.30;  % 0.62-0.58  harrison2024disentangling 0.3
+alpha_cob =0.60;  % 0.62-0.58
 
 
-%bbeta3 = 0.95;
+%bbeta3 = 0.9879;
+%theta =  0.75;
+kappa =  0.0864 ; % (1-theta)*(1-bbeta3*theta)/theta;
 
-
-%theta = 0.75;
-kappa = 0.0958 ; % (1-theta)*(1-bbeta3*theta)/theta;
 
 
 options=optimset('disp','iter','LargeScale','off','TolX',1e-8,'TolFun',1e-10,'MaxIter',100000000,'MaxFunEvals',10000000000);
