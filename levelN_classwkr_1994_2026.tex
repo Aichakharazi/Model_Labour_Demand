@@ -1,0 +1,26 @@
+\begin{table}[htbp]\centering
+\def\sym#1{\ifmmode^{#1}\else\(^{#1}\)\fi}
+\caption{Level N: elasticity of substitution between immigrants and natives (CLASSWKR)\label{tab:levelN-classwkr}}
+\begin{tabular}{l*{4}{c}}
+\toprule
+            &\multicolumn{1}{c}{(1)}&\multicolumn{1}{c}{(2)}&\multicolumn{1}{c}{(3)}&\multicolumn{1}{c}{(4)}\\
+            &\multicolumn{1}{c}{Main}&\multicolumn{1}{c}{Excl. 2020}&\multicolumn{1}{c}{Employment}&\multicolumn{1}{c}{Unweighted}\\
+\midrule
+ln($H_{imm}/H_{nat}$) (hours)&      -0.073\sym{***}&      -0.071\sym{***}&                     &      -0.052\sym{**} \\
+            &     (0.023)         &     (0.024)         &                     &     (0.023)         \\
+\addlinespace
+ln($E_{imm}/E_{nat}$) (employment)&                     &                     &      -0.079\sym{***}&                     \\
+            &                     &                     &     (0.023)         &                     \\
+\midrule
+Implied $\sigma_N$&        13.6         &        14.0         &        12.7         &        19.4         \\
+Observations&         132         &         128         &         132         &         132         \\
+$R^2$       &       0.958         &       0.957         &       0.958         &       0.953         \\
+\bottomrule
+\multicolumn{5}{l}{\footnotesize OLS. Dependent variable: ln($w_{imm}/w_{nat}$), hourly wages.}\\
+\multicolumn{5}{l}{\footnotesize Wage sample: wage and salary workers, CLASSWKR 20--28 (as in O\&P).}\\
+\multicolumn{5}{l}{\footnotesize All columns include age $\times$ skill and year fixed effects.}\\
+\multicolumn{5}{l}{\footnotesize Weights: cell employment (col. 4 unweighted). Robust SE in parentheses.}\\
+\multicolumn{5}{l}{\footnotesize CPS ASEC 1994--2026; 4 groups $\times$ years cells.}\\
+\multicolumn{5}{l}{\footnotesize * $p<0.10$, ** $p<0.05$, *** $p<0.01$.}\\
+\end{tabular}
+\end{table}

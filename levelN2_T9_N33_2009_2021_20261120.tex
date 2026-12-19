@@ -1,0 +1,29 @@
+\begin{table}[htbp]\centering
+\def\sym#1{\ifmmode^{#1}\else\(^{#1}\)\fi}
+\caption{Level N-2 (N=33): one young-minus-middle-aged contrast per year, with crisis dummies for survey years 2009 and 2021 (CLASSWKR, 1994--2026; run 20 Nov 2026)\label{tab:n2-9-n33}}
+\begin{tabular}{l*{4}{c}}
+\toprule
+            &\multicolumn{2}{c}{(1) No dummies}         &\multicolumn{2}{c}{(2) + crisis dummies (2009, 2021)}\\\cmidrule(lr){2-3}\cmidrule(lr){4-5}
+            &\multicolumn{1}{c}{(1)}&\multicolumn{1}{c}{(2)}&\multicolumn{1}{c}{(3)}&\multicolumn{1}{c}{(4)}\\
+            &\multicolumn{1}{c}{1st stage}&\multicolumn{1}{c}{2SLS}&\multicolumn{1}{c}{1st stage}&\multicolumn{1}{c}{2SLS}\\
+\midrule
+ln imm. hours (instrument)&       0.226\sym{***}&                     &       0.227\sym{***}&                     \\
+            &     (0.032)         &                     &     (0.035)         &                     \\
+\addlinespace
+Diff. ln($L_{at}$) (CES composite)&                     &      -0.024         &                     &      -0.020         \\
+            &                     &     (0.060)         &                     &     (0.062)         \\
+\addlinespace
+Dummy, first crisis year (2009)&                     &                     &      -0.015         &      -0.009\sym{**} \\
+            &                     &                     &     (0.010)         &     (0.004)         \\
+\addlinespace
+Dummy, second crisis year (2021)&                     &                     &       0.008         &       0.005         \\
+            &                     &                     &     (0.011)         &     (0.006)         \\
+\midrule
+First-stage F&       48.51         &       48.51         &       43.12         &       43.12         \\
+Partial $R^2$&                     &       0.632         &                     &       0.623         \\
+Implied $\sigma_{age}$&                     &       42.08         &                     &       49.54         \\
+Observations&          33         &          33         &          33         &          33         \\
+\bottomrule
+\multicolumn{5}{l}{\footnotesize Every variable is the young (15--30) minus the middle-aged (31--64) value of the same year, so there are 33 observations (one per year). With year and age effects, the N=66 regression is exactly this differenced regression with a constant and weights $1/(1/w_{young}+1/w_{mid})$: the slope is unchanged ($-0.024$) and only the SE is larger (0.045 $\to$ 0.060). ASEC survey year $t$ reports wages and hours for year $t-1$, so the 2008 and 2020 crises appear in survey years 2009 and 2021. The SE of a single-year dummy is not informative (its observation is fitted exactly). Robust SE in parentheses. * $p<0.10$, ** $p<0.05$, *** $p<0.01$.}\\
+\end{tabular}
+\end{table}

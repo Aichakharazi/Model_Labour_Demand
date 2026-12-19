@@ -1,0 +1,358 @@
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+      name:  <unnamed>
+       log:  C:\Users\Erminia\Dropbox\Unemployment_Micro_Macro_Project\Do_files and README/logs/OP_levelN_bygroup_classwkr_1994_2026.log
+  log type:  text
+ opened on:   3 Dec 2026, 12:08:25
+
+. 
+. di as text "Run started: `c(current_date)' `c(current_time)'"
+Run started:  3 Dec 2026 12:08:25
+
+. di as text "Input: cells_levelN_${TAG}.dta"
+Input: cells_levelN_classwkr_1994_2026.dta
+
+. 
+. 
+. *-----------------------------------------------------------------------------
+. * 1. LOAD THE LEVEL N CELLS AND CHECK THEM
+. *-----------------------------------------------------------------------------
+. use "$OUT/cells_levelN_${TAG}.dta", clear
+
+. describe lnrelw lnrelh group empcell year
+
+Variable      Storage   Display    Value
+    name         type    format    label      Variable label
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+lnrelw          double  %10.0g                ln(w_imm / w_nat)
+lnrelh          double  %10.0g                ln(H_imm / H_nat)
+group           float   %30.0g     group      group(age_cat skill_lev)
+empcell         double  %10.0g                Cell employment (weight)
+year            int     %8.0g                 survey year
+
+. 
+. assert inrange(group, 1, 4)
+
+. assert !missing(lnrelw, lnrelh, empcell)
+
+. tab group
+
+      group(age_cat skill_lev) |      Freq.     Percent        Cum.
+-------------------------------+-----------------------------------
+      Young (15-30) High skill |         33       25.00       25.00
+       Young (15-30) Low skill |         33       25.00       50.00
+Middle-aged (31-64) High skill |         33       25.00       75.00
+ Middle-aged (31-64) Low skill |         33       25.00      100.00
+-------------------------------+-----------------------------------
+                         Total |        132      100.00
+
+. quietly levelsof year
+
+. local ny : word count `r(levels)'
+
+. assert _N == 4 * `ny'
+
+. di as result "Years: `ny'   cells: " _N
+Years: 33   cells: 132
+
+. 
+. local gn1 "Young, high-skilled"
+
+. local gn2 "Young, low-skilled"
+
+. local gn3 "Middle-aged, high-skilled"
+
+. local gn4 "Middle-aged, low-skilled"
+
+. 
+. * group-specific slope variables (used in section 3)
+. forvalues g = 1/4 {
+  2.     gen double x`g' = lnrelh * (group == `g')
+  3. }
+
+. 
+. 
+. /*=============================================================================
+>   2. MAIN RESULT: ONE REGRESSION PER GROUP  ((should be Table 4))
+>      reg lnrelw lnrelh [aw=empcell] if group == g
+>      Same form as O&P's constant-only regressions (O&P do-file lines 98,
+>      110-112 and 131-134).
+> =============================================================================*/
+. forvalues g = 1/4 {
+  2.     di as text _n "---- Group `g': `gn`g'' ----"
+  3.     reg lnrelw lnrelh [aw=empcell] if group == `g', vce(robust)
+  4.     estadd scalar sigma_raw = -1/_b[lnrelh]     // -1/slope, shown even if negative
+  5.     estimates store sep`g'
+  6. }
+
+---- Group 1: Young, high-skilled ----
+(sum of wgt is 324,088,620.336)
+
+Linear regression                               Number of obs     =         33
+                                                F(1, 31)          =      13.48
+                                                Prob > F          =     0.0009
+                                                R-squared         =     0.1983
+                                                Root MSE          =     .04864
+
+------------------------------------------------------------------------------
+             |               Robust
+      lnrelw | Coefficient  std. err.      t    P>|t|     [95% conf. interval]
+-------------+----------------------------------------------------------------
+      lnrelh |   .1478602   .0402672     3.67   0.001     .0657347    .2299858
+       _cons |    .418274   .0824976     5.07   0.000      .250019    .5865289
+------------------------------------------------------------------------------
+
+added scalar:
+          e(sigma_raw) =  -6.763143
+
+---- Group 2: Young, low-skilled ----
+(sum of wgt is 1,118,592,242.637)
+
+Linear regression                               Number of obs     =         33
+                                                F(1, 31)          =       2.60
+                                                Prob > F          =     0.1173
+                                                R-squared         =     0.0518
+                                                Root MSE          =     .05124
+
+------------------------------------------------------------------------------
+             |               Robust
+      lnrelw | Coefficient  std. err.      t    P>|t|     [95% conf. interval]
+-------------+----------------------------------------------------------------
+      lnrelh |  -.0720805    .044743    -1.61   0.117    -.1633345    .0191735
+       _cons |  -.2218392   .0786822    -2.82   0.008    -.3823126   -.0613658
+------------------------------------------------------------------------------
+
+added scalar:
+          e(sigma_raw) =  13.873382
+
+---- Group 3: Middle-aged, high-skilled ----
+(sum of wgt is 1,257,519,564.701)
+
+Linear regression                               Number of obs     =         33
+                                                F(1, 31)          =      39.58
+                                                Prob > F          =     0.0000
+                                                R-squared         =     0.6195
+                                                Root MSE          =     .02707
+
+------------------------------------------------------------------------------
+             |               Robust
+      lnrelw | Coefficient  std. err.      t    P>|t|     [95% conf. interval]
+-------------+----------------------------------------------------------------
+      lnrelh |    .153273   .0243633     6.29   0.000     .1035838    .2029622
+       _cons |   .2576214   .0414151     6.22   0.000     .1731547    .3420881
+------------------------------------------------------------------------------
+
+added scalar:
+          e(sigma_raw) =  -6.5243059
+
+---- Group 4: Middle-aged, low-skilled ----
+(sum of wgt is 2,210,764,185.996)
+
+Linear regression                               Number of obs     =         33
+                                                F(1, 31)          =       0.22
+                                                Prob > F          =     0.6433
+                                                R-squared         =     0.0083
+                                                Root MSE          =     .02218
+
+------------------------------------------------------------------------------
+             |               Robust
+      lnrelw | Coefficient  std. err.      t    P>|t|     [95% conf. interval]
+-------------+----------------------------------------------------------------
+      lnrelh |  -.0064937   .0138845    -0.47   0.643    -.0348113    .0218239
+       _cons |  -.2470546   .0233725   -10.57   0.000    -.2947231   -.1993861
+------------------------------------------------------------------------------
+
+added scalar:
+          e(sigma_raw) =  153.99508
+
+. 
+. estimates table sep1 sep2 sep3 sep4, keep(lnrelh) b(%9.4f) se(%9.4f) ///
+>     stats(N r2 sigma_raw)
+
+--------------------------------------------------------------
+    Variable |   sep1        sep2        sep3        sep4     
+-------------+------------------------------------------------
+      lnrelh |    0.1479     -0.0721      0.1533     -0.0065  
+             |    0.0403      0.0447      0.0244      0.0139  
+-------------+------------------------------------------------
+           N |        33          33          33          33  
+          r2 |    0.1983      0.0518      0.6195      0.0083  
+   sigma_raw |   -6.7631     13.8734     -6.5243    153.9951  
+--------------------------------------------------------------
+                                                  Legend: b/se
+
+. 
+. quietly summ year
+
+. local y0 = r(min)
+
+. local y1 = r(max)
+
+. esttab sep1 sep2 sep3 sep4                                                     ///
+>     using "$TABS/levelN_separate_${TAG}.tex", replace booktabs nonotes         ///
+>     substitute(\_ _) keep(lnrelh) nonumbers                                    ///
+>     b(3) se(3) star(* 0.10 ** 0.05 *** 0.01)                                   ///
+>     coeflabels(lnrelh "ln(\$H_{imm}/H_{nat}\$)")                               ///
+>     mgroups("Young (15--30)" "Middle-aged (31--64)", pattern(1 0 1 0)          ///
+>         prefix(\multicolumn{@span}{c}{) suffix(}) span                         ///
+>         erepeat(\cmidrule(lr){@span}))                                         ///
+>     mtitles("(1) High skill" "(2) Low skill" "(3) High skill" "(4) Low skill") ///
+>     stats(sigma_raw r2 N, labels("Implied \$\sigma_N\$" "\$R^2\$" "Observations") ///
+>           fmt(1 3 0))                                                          ///
+>     title("Elasticity of substitution between immigrants and natives: separate regressions by group (CLASSWKR)\label{tab:levelN-separate}") ///
+>     addnotes("OLS. Dependent variable: ln(\$w_{imm}/w_{nat}\$), hourly wages; one regression per group, `y0'--`y1'." ///
+>              "Coefficients are \$-1/\sigma_N\$. Each regression includes a constant only: year effects" ///
+>              "cannot be included (one observation per year); see the pooled robustness check." ///
+>              "A positive coefficient implies a negative \$\sigma_N\$ (not identified)." ///
+>              "Weights: cell employment. Robust SE in parentheses."             ///
+>              "* \$p<0.10\$, ** \$p<0.05\$, *** \$p<0.01\$.")
+(file C:\Users\Erminia\Dropbox\Unemployment_Micro_Macro_Project\Do_files and README/tables/levelN_separate_classwkr_1994_2026.tex not found)
+(output written to C:\Users\Erminia\Dropbox\Unemployment_Micro_Macro_Project\Do_files and README/tables/levelN_separate_classwkr_1994_2026.tex)
+
+. 
+. 
+. /*=============================================================================
+>   3. ROBUSTNESS: POOLED REGRESSION WITH YEAR EFFECTS
+>      NOT an O&P specification. O&P's pooled regressions (do-file lines 54, 56,
+>      57) have one common sigma_N (= Section 4 of OP_levelN_classwkr_1994_2026.do).
+>      This block gives each group its own slope and adds COMMON year effects
+>      (all 132 cells), to show how the by-group estimates change when time
+>      shocks are removed. Closest O&P regression: line 107 (no year dummies,
+>      unweighted). One R-squared and one N for the whole regression (not per
+>      group).
+> =============================================================================*/
+. reg lnrelw x1 x2 x3 x4 i.group i.year [aw=empcell], vce(robust)
+(sum of wgt is 4,910,964,613.67)
+
+Linear regression                               Number of obs     =        132
+                                                F(39, 92)         =     154.33
+                                                Prob > F          =     0.0000
+                                                R-squared         =     0.9695
+                                                Root MSE          =     .02598
+
+-------------------------------------------------------------------------------------------------
+                                |               Robust
+                         lnrelw | Coefficient  std. err.      t    P>|t|     [95% conf. interval]
+--------------------------------+----------------------------------------------------------------
+                             x1 |    .017418   .0537398     0.32   0.747    -.0893139    .1241498
+                             x2 |   .0059022   .0382812     0.15   0.878    -.0701275    .0819319
+                             x3 |     .01085   .0271875     0.40   0.691    -.0431466    .0648466
+                             x4 |  -.1091218   .0178644    -6.11   0.000     -.144602   -.0736416
+                                |
+                          group |
+       Young (15-30) Low skill  |   -.221691   .1102261    -2.01   0.047    -.4406095   -.0027725
+Middle-aged (31-64) High skill  |  -.1354139   .1034449    -1.31   0.194    -.3408645    .0700367
+ Middle-aged (31-64) Low skill  |  -.5625071   .1016057    -5.54   0.000    -.7643048   -.3607094
+                                |
+                           year |
+                          1995  |   .0209412   .0091791     2.28   0.025     .0027106    .0391717
+                          1996  |   .0099008    .013527     0.73   0.466     -.016965    .0367665
+                          1997  |  -.0180941   .0119307    -1.52   0.133    -.0417895    .0056013
+                          1998  |   .0106923   .0093102     1.15   0.254    -.0077986    .0291832
+                          1999  |   .0142956   .0107493     1.33   0.187    -.0070535    .0356447
+                          2000  |   .0156268   .0175264     0.89   0.375    -.0191821    .0504357
+                          2001  |   .0140174   .0113872     1.23   0.221    -.0085986    .0366334
+                          2002  |   .0227905   .0203599     1.12   0.266     -.017646    .0632271
+                          2003  |   .0184883   .0187211     0.99   0.326    -.0186934      .05567
+                          2004  |   .0132533   .0123569     1.07   0.286    -.0112885    .0377951
+                          2005  |   .0287581   .0180352     1.59   0.114    -.0070614    .0645775
+                          2006  |   .0227433    .015734     1.45   0.152    -.0085059    .0539925
+                          2007  |   .0351238    .017504     2.01   0.048     .0003592    .0698883
+                          2008  |   .0186378   .0135863     1.37   0.173    -.0083459    .0456214
+                          2009  |    .026886   .0179407     1.50   0.137    -.0087458    .0625177
+                          2010  |   .0234504    .014064     1.67   0.099    -.0044819    .0513827
+                          2011  |   .0288635   .0138118     2.09   0.039     .0014321    .0562949
+                          2012  |   .0310221     .01458     2.13   0.036      .002065    .0599791
+                          2013  |   .0357049   .0212132     1.68   0.096    -.0064263    .0778362
+                          2014  |   .0627327   .0237244     2.64   0.010      .015614    .1098514
+                          2015  |    .068927   .0191193     3.61   0.001     .0309543    .1068996
+                          2016  |   .0841613   .0161877     5.20   0.000     .0520112    .1163115
+                          2017  |   .1256148   .0345232     3.64   0.000     .0570487    .1941809
+                          2018  |   .0926884   .0174191     5.32   0.000     .0580926    .1272843
+                          2019  |   .0779073   .0258234     3.02   0.003     .0266197    .1291948
+                          2020  |   .0816916   .0180932     4.52   0.000      .045757    .1176262
+                          2021  |   .0860549    .015191     5.66   0.000     .0558842    .1162256
+                          2022  |   .1057614   .0180508     5.86   0.000     .0699109    .1416118
+                          2023  |   .0893467   .0296145     3.02   0.003     .0305297    .1481636
+                          2024  |   .0738097   .0173456     4.26   0.000     .0393599    .1082595
+                          2025  |   .1171359   .0169375     6.92   0.000     .0834967    .1507752
+                          2026  |   .0833077   .0239241     3.48   0.001     .0357924    .1308231
+                                |
+                          _cons |   .1020405   .1121076     0.91   0.365    -.1206149    .3246959
+-------------------------------------------------------------------------------------------------
+
+. 
+. * Test: are the four slopes equal? (H0: one common sigma_N)
+. test x1 = x2 = x3 = x4
+
+ ( 1)  x1 - x2 = 0
+ ( 2)  x1 - x3 = 0
+ ( 3)  x1 - x4 = 0
+
+       F(  3,    92) =   14.39
+            Prob > F =    0.0000
+
+. local Feq : display %5.2f r(F)
+
+. local Feq = trim("`Feq'")
+
+. local peq : display %5.3f r(p)
+
+. local peq = trim("`peq'")
+
+. 
+. matrix Ra = J(4, 6, .)
+
+. forvalues g = 1/4 {
+  2.     scalar b_  = _b[x`g']
+  3.     scalar se_ = _se[x`g']
+  4.     scalar df_ = e(df_r)
+  5.     scalar lb_ = b_ - invttail(df_, 0.025) * se_
+  6.     scalar ub_ = b_ + invttail(df_, 0.025) * se_
+  7.     matrix Ra[`g', 1] = b_
+  8.     matrix Ra[`g', 2] = se_
+  9.     matrix Ra[`g', 3] = 2 * ttail(df_, abs(b_ / se_))
+ 10.     matrix Ra[`g', 4] = cond(b_  < 0, -1/b_,  .)      // sigma_N (missing if slope >= 0)
+ 11.     matrix Ra[`g', 5] = cond(lb_ < 0, -1/lb_, .)      // sigma_N at lower slope limit
+ 12.     matrix Ra[`g', 6] = cond(ub_ < 0, -1/ub_, .)      // sigma_N at upper slope limit (. = unbounded)
+ 13. }
+
+. matrix colnames Ra = slope se p_value sigma_N sigma_low sigma_high
+
+. matrix rownames Ra = "Young, high-skilled" "Young, low-skilled" ///
+>                      "Middle-aged, high-skilled" "Middle-aged, low-skilled"
+
+. matlist Ra, format(%9.3f) title("Pooled regression, group-specific slopes")
+
+Pooled regression, group-specific slopes
+
+             |     slope         se    p_value    sigma_N  sigma_low  sigma_h~h 
+-------------+------------------------------------------------------------------
+Young, hig~d |     0.017      0.054      0.747          .     11.196          . 
+Young, low~d |     0.006      0.038      0.878          .     14.260          . 
+Middle-age~d |     0.011      0.027      0.691          .     23.177          . 
+Middle-age~d |    -0.109      0.018      0.000      9.164      6.916     13.579 
+
+. 
+. esttab matrix(Ra, fmt(3)) using "$TABS/levelN_bygroup_sigma_${TAG}.tex",       ///
+>     replace booktabs substitute(\_ _)                                          ///
+>     collabels("Slope" "SE" "\$p\$-value" "\$\sigma_N\$" "Low" "High")          ///
+>     nomtitles                                                                  ///
+>     title("Robustness: sigma by group, pooled regression with year effects (CLASSWKR)\label{tab:levelN-sigma}") ///
+>     addnotes("Slope = \$-1/\sigma_N\$. Low and High: \$\sigma_N\$ at the 95\% confidence limits of the slope." ///
+>              "Missing = not identified (slope not negative). If the slope's interval includes zero," ///
+>              "the range for \$\sigma_N\$ is unbounded and Low is only a boundary."  ///
+>              "Group and common year effects included; weights: cell employment; robust SE." ///
+>              "F-test that the four slopes are equal: F = `Feq' (p = `peq').")
+(file C:\Users\Erminia\Dropbox\Unemployment_Micro_Macro_Project\Do_files and README/tables/levelN_bygroup_sigma_classwkr_1994_2026.tex not found)
+(output written to C:\Users\Erminia\Dropbox\Unemployment_Micro_Macro_Project\Do_files and README/tables/levelN_bygroup_sigma_classwkr_1994_2026.tex)
+
+. 
+. di as text "Run finished: `c(current_date)' `c(current_time)'"
+Run finished:  3 Dec 2026 12:08:26
+
+. log close
+      name:  <unnamed>
+       log:  C:\Users\Erminia\Dropbox\Unemployment_Micro_Macro_Project\Do_files and README/logs/OP_levelN_bygroup_classwkr_1994_2026.log
+  log type:  text
+ closed on:   3 Dec 2026, 12:08:26
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------

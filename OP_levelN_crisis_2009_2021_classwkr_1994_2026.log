@@ -1,0 +1,358 @@
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+      name:  <unnamed>
+       log:  C:\Users\Erminia\Dropbox\Unemployment_Micro_Macro_Project\Do_files and README/logs/OP_levelN_crisis_2009_2021_classwkr_1994_2026.log
+  log type:  text
+ opened on:   3 Dec 2026, 12:09:05
+
+. 
+. global DATA    "$ROOT/data_clean/cells_levelN_classwkr_1994_2026.dta"
+
+. global TABS    "$ROOT/tables"
+
+. global STAMP   "20261118"
+
+. global RUNDATE "18 Nov 2026"
+
+. 
+. di as text "Run started: `c(current_date)' `c(current_time)'   (tables dated $RUNDATE)"
+Run started:  3 Dec 2026 12:09:05   (tables dated 18 Nov 2026)
+
+. di as text "Input: $DATA"
+Input: C:\Users\Erminia\Dropbox\Unemployment_Micro_Macro_Project\Do_files and README/data_clean/cells_levelN_classwkr_1994_2026.dta
+
+. 
+. *------------------------------------------------------------------------------
+. * 1. LOAD AND CHECK 
+. *------------------------------------------------------------------------------
+. use "$DATA", clear
+
+. assert inrange(group, 1, 4)
+
+. assert !missing(lnrelw, lnrelh, empcell)
+
+. tab group
+
+      group(age_cat skill_lev) |      Freq.     Percent        Cum.
+-------------------------------+-----------------------------------
+      Young (15-30) High skill |         33       25.00       25.00
+       Young (15-30) Low skill |         33       25.00       50.00
+Middle-aged (31-64) High skill |         33       25.00       75.00
+ Middle-aged (31-64) Low skill |         33       25.00      100.00
+-------------------------------+-----------------------------------
+                         Total |        132      100.00
+
+. quietly levelsof year
+
+. local ny : word count `r(levels)'
+
+. assert `ny' == 33
+
+. assert _N == 4 * `ny'
+
+. di as result "Years: `ny'   cells: " _N
+Years: 33   cells: 132
+
+. 
+. * drop each variable separately: "capture drop cr1 cr2" drops nothing if one is missing
+. foreach v in cr1 cr2 {
+  2.     capture drop `v'
+  3. }
+
+. local gn1 "Young, high-skilled"
+
+. local gn2 "Young, low-skilled"
+
+. local gn3 "Middle-aged, high-skilled"
+
+. local gn4 "Middle-aged, low-skilled"
+
+. 
+. * reference slopes from the baseline run, used for the check in Part A
+. local ref1  0.1478602
+
+. local ref2 -0.0720805
+
+. local ref3  0.1532730
+
+. local ref4 -0.0064937
+
+. 
+. *==============================================================================
+. * PART A. BASELINE (Table 4): constant only, no dummies. Used only to check the
+. *         data against the reference slopes; not exported here.
+. *==============================================================================
+. forvalues g = 1/4 {
+  2.     di as text _n "---- A. Group `g': `gn`g'' ----"
+  3.     reg lnrelw lnrelh [aw=empcell] if group == `g', vce(robust)
+  4.     estadd scalar sigma_raw = -1/_b[lnrelh]
+  5.     estimates store sep`g'
+  6.     di as text "  check vs 11 Nov log: " %9.7f _b[lnrelh] " vs `ref`g''   " ///
+>         cond(abs(_b[lnrelh] - `ref`g'') < 1e-6, "OK", "MISMATCH")
+  7. }
+
+---- A. Group 1: Young, high-skilled ----
+(sum of wgt is 324,088,620.336)
+
+Linear regression                               Number of obs     =         33
+                                                F(1, 31)          =      13.48
+                                                Prob > F          =     0.0009
+                                                R-squared         =     0.1983
+                                                Root MSE          =     .04864
+
+------------------------------------------------------------------------------
+             |               Robust
+      lnrelw | Coefficient  std. err.      t    P>|t|     [95% conf. interval]
+-------------+----------------------------------------------------------------
+      lnrelh |   .1478602   .0402672     3.67   0.001     .0657347    .2299858
+       _cons |    .418274   .0824976     5.07   0.000      .250019    .5865289
+------------------------------------------------------------------------------
+
+added scalar:
+          e(sigma_raw) =  -6.763143
+  check vs 11 Nov log: 0.1478602 vs 0.1478602   OK
+
+---- A. Group 2: Young, low-skilled ----
+(sum of wgt is 1,118,592,242.637)
+
+Linear regression                               Number of obs     =         33
+                                                F(1, 31)          =       2.60
+                                                Prob > F          =     0.1173
+                                                R-squared         =     0.0518
+                                                Root MSE          =     .05124
+
+------------------------------------------------------------------------------
+             |               Robust
+      lnrelw | Coefficient  std. err.      t    P>|t|     [95% conf. interval]
+-------------+----------------------------------------------------------------
+      lnrelh |  -.0720805    .044743    -1.61   0.117    -.1633345    .0191735
+       _cons |  -.2218392   .0786822    -2.82   0.008    -.3823126   -.0613658
+------------------------------------------------------------------------------
+
+added scalar:
+          e(sigma_raw) =  13.873382
+  check vs 11 Nov log: -0.0720805 vs -0.0720805   OK
+
+---- A. Group 3: Middle-aged, high-skilled ----
+(sum of wgt is 1,257,519,564.701)
+
+Linear regression                               Number of obs     =         33
+                                                F(1, 31)          =      39.58
+                                                Prob > F          =     0.0000
+                                                R-squared         =     0.6195
+                                                Root MSE          =     .02707
+
+------------------------------------------------------------------------------
+             |               Robust
+      lnrelw | Coefficient  std. err.      t    P>|t|     [95% conf. interval]
+-------------+----------------------------------------------------------------
+      lnrelh |    .153273   .0243633     6.29   0.000     .1035838    .2029622
+       _cons |   .2576214   .0414151     6.22   0.000     .1731547    .3420881
+------------------------------------------------------------------------------
+
+added scalar:
+          e(sigma_raw) =  -6.5243059
+  check vs 11 Nov log: 0.1532730 vs 0.1532730   OK
+
+---- A. Group 4: Middle-aged, low-skilled ----
+(sum of wgt is 2,210,764,185.996)
+
+Linear regression                               Number of obs     =         33
+                                                F(1, 31)          =       0.22
+                                                Prob > F          =     0.6433
+                                                R-squared         =     0.0083
+                                                Root MSE          =     .02218
+
+------------------------------------------------------------------------------
+             |               Robust
+      lnrelw | Coefficient  std. err.      t    P>|t|     [95% conf. interval]
+-------------+----------------------------------------------------------------
+      lnrelh |  -.0064937   .0138845    -0.47   0.643    -.0348113    .0218239
+       _cons |  -.2470546   .0233725   -10.57   0.000    -.2947231   -.1993861
+------------------------------------------------------------------------------
+
+added scalar:
+          e(sigma_raw) =  153.99508
+  check vs 11 Nov log: -0.0064937 vs -0.0064937   OK
+
+. estimates table sep1 sep2 sep3 sep4, keep(lnrelh) b(%9.4f) se(%9.4f) stats(N r2 sigma_raw)
+
+--------------------------------------------------------------
+    Variable |   sep1        sep2        sep3        sep4     
+-------------+------------------------------------------------
+      lnrelh |    0.1479     -0.0721      0.1533     -0.0065  
+             |    0.0403      0.0447      0.0244      0.0139  
+-------------+------------------------------------------------
+           N |        33          33          33          33  
+          r2 |    0.1983      0.0518      0.6195      0.0083  
+   sigma_raw |   -6.7631     13.8734     -6.5243    153.9951  
+--------------------------------------------------------------
+                                                  Legend: b/se
+
+. 
+. *==============================================================================
+. * PART B. CRISIS DUMMIES, SURVEY YEARS 2009 AND 2021 (income years 2008 and 2020)
+. *==============================================================================
+. gen byte cr1 = (year == 2009)
+
+. gen byte cr2 = (year == 2021)
+
+. forvalues g = 1/4 {
+  2.     di as text _n "---- B. Group `g': `gn`g''   + dummies 2009, 2021 ----"
+  3.     reg lnrelw lnrelh cr1 cr2 [aw=empcell] if group == `g', vce(robust)
+  4.     estadd scalar sigma_raw = -1/_b[lnrelh]
+  5.     quietly test cr1 cr2
+  6.     estadd scalar p_dum = r(p)
+  7.     estimates store cB`g'
+  8. }
+
+---- B. Group 1: Young, high-skilled   + dummies 2009, 2021 ----
+(sum of wgt is 324,088,620.336)
+
+Linear regression                               Number of obs     =         33
+                                                F(1, 29)          =          .
+                                                Prob > F          =          .
+                                                R-squared         =     0.3459
+                                                Root MSE          =     .04542
+
+------------------------------------------------------------------------------
+             |               Robust
+      lnrelw | Coefficient  std. err.      t    P>|t|     [95% conf. interval]
+-------------+----------------------------------------------------------------
+      lnrelh |   .1499169   .0406964     3.68   0.001     .0666835    .2331504
+         cr1 |  -.0615901   .0084849    -7.26   0.000    -.0789436   -.0442367
+         cr2 |   .0880099   .0084849    10.37   0.000     .0706563    .1053635
+       _cons |   .4207804    .083835     5.02   0.000     .2493186    .5922422
+------------------------------------------------------------------------------
+
+added scalar:
+          e(sigma_raw) =  -6.6703606
+
+added scalar:
+              e(p_dum) =  1.883e-78
+
+---- B. Group 2: Young, low-skilled   + dummies 2009, 2021 ----
+(sum of wgt is 1,118,592,242.637)
+
+Linear regression                               Number of obs     =         33
+                                                F(1, 29)          =          .
+                                                Prob > F          =          .
+                                                R-squared         =     0.0646
+                                                Root MSE          =     .05262
+
+------------------------------------------------------------------------------
+             |               Robust
+      lnrelw | Coefficient  std. err.      t    P>|t|     [95% conf. interval]
+-------------+----------------------------------------------------------------
+      lnrelh |  -.0663642   .0502439    -1.32   0.197    -.1691244    .0363961
+         cr1 |  -.0320215   .0076886    -4.16   0.000    -.0477463   -.0162966
+         cr2 |    .010545   .0193691     0.54   0.590    -.0290693    .0501592
+       _cons |  -.2103952    .088125    -2.39   0.024    -.3906311   -.0301593
+------------------------------------------------------------------------------
+
+added scalar:
+          e(sigma_raw) =  15.06837
+
+added scalar:
+              e(p_dum) =  8.397e-06
+
+---- B. Group 3: Middle-aged, high-skilled   + dummies 2009, 2021 ----
+(sum of wgt is 1,257,519,564.701)
+
+Linear regression                               Number of obs     =         33
+                                                F(1, 29)          =          .
+                                                Prob > F          =          .
+                                                R-squared         =     0.6353
+                                                Root MSE          =     .02741
+
+------------------------------------------------------------------------------
+             |               Robust
+      lnrelw | Coefficient  std. err.      t    P>|t|     [95% conf. interval]
+-------------+----------------------------------------------------------------
+      lnrelh |    .152174   .0254154     5.99   0.000     .1001937    .2041544
+         cr1 |  -.0311184    .005126    -6.07   0.000    -.0416023   -.0206345
+         cr2 |   .0042053   .0064723     0.65   0.521     -.009032    .0174426
+       _cons |   .2565384   .0434755     5.90   0.000      .167621    .3454559
+------------------------------------------------------------------------------
+
+added scalar:
+          e(sigma_raw) =  -6.571423
+
+added scalar:
+              e(p_dum) =  1.565e-10
+
+---- B. Group 4: Middle-aged, low-skilled   + dummies 2009, 2021 ----
+(sum of wgt is 2,210,764,185.996)
+
+Linear regression                               Number of obs     =         33
+                                                F(1, 29)          =          .
+                                                Prob > F          =          .
+                                                R-squared         =     0.0357
+                                                Root MSE          =     .02261
+
+------------------------------------------------------------------------------
+             |               Robust
+      lnrelw | Coefficient  std. err.      t    P>|t|     [95% conf. interval]
+-------------+----------------------------------------------------------------
+      lnrelh |  -.0081491   .0146273    -0.56   0.582    -.0380654    .0217671
+         cr1 |   .0017306   .0041855     0.41   0.682    -.0068298     .010291
+         cr2 |   .0215689    .005857     3.68   0.001     .0095901    .0335478
+       _cons |  -.2504409   .0248805   -10.07   0.000    -.3013272   -.1995546
+------------------------------------------------------------------------------
+
+added scalar:
+          e(sigma_raw) =  122.71231
+
+added scalar:
+              e(p_dum) =  .00001886
+
+. estimates table cB1 cB2 cB3 cB4, keep(lnrelh cr1 cr2) b(%9.4f) se(%9.4f) stats(N r2 sigma_raw p_dum)
+
+--------------------------------------------------------------
+    Variable |    cB1         cB2         cB3         cB4     
+-------------+------------------------------------------------
+      lnrelh |    0.1499     -0.0664      0.1522     -0.0081  
+             |    0.0407      0.0502      0.0254      0.0146  
+         cr1 |   -0.0616     -0.0320     -0.0311      0.0017  
+             |    0.0085      0.0077      0.0051      0.0042  
+         cr2 |    0.0880      0.0105      0.0042      0.0216  
+             |    0.0085      0.0194      0.0065      0.0059  
+-------------+------------------------------------------------
+           N |        33          33          33          33  
+          r2 |    0.3459      0.0646      0.6353      0.0357  
+   sigma_raw |   -6.6704     15.0684     -6.5714    122.7123  
+       p_dum |    0.0000      0.0000      0.0000      0.0000  
+--------------------------------------------------------------
+                                                  Legend: b/se
+
+. 
+. *==============================================================================
+. * TABLE 4a (.tex, dated)
+. *==============================================================================
+. esttab cB1 cB2 cB3 cB4 using "$TABS/levelN_separate_CRISIS_2009_2021_classwkr_1994_2026_${STAMP}.tex", ///
+>     replace booktabs nonotes substitute(\_ _) keep(lnrelh cr1 cr2) order(lnrelh cr1 cr2) nonumbers b(3) se(3) star(* 0.10 ** 0.05 *** 0.01) ///
+>     coeflabels(lnrelh "ln(\$H_{imm}/H_{nat}\$)" cr1 "Dummy, survey year 2009" cr2 "Dummy, survey year 2021") ///
+>     mgroups("Young (15--30)" "Middle-aged (31--64)", pattern(1 0 1 0) prefix(\multicolumn{@span}{c}{) suffix(}) span erepeat(\cmidrule(lr){@span})) ///
+>     mtitles("(1) High skill" "(2) Low skill" "(3) High skill" "(4) Low skill") ///
+>     stats(sigma_raw r2 N, labels("Implied \$\sigma_N\$" "\$R^2\$" "Observations") fmt(1 3 0)) ///
+>     title("Table 4a: Separate regressions by group with crisis dummies for survey years 2009 and 2021 (income years 2008 and 2020) (CLASSWKR)\label{tab:levelN-separate-crisis-a}") ///
+>     addnotes("OLS, as in Table 4, plus dummies for survey years 2009 and 2021. ASEC survey year \$t\$ reports wages and hours of year \$t-1\$, so the 2008 and 2020 crises appear in survey years 2009
+>  and 2021." ///
+>              "Each dummy absorbs one observation; the slope is estimated from the remaining 31 years. The SE of a dummy is not informative (its observation is fitted exactly)." ///
+>              "A positive coefficient implies a negative \$\sigma_N\$ (not identified); an implied \$\sigma_N\$ from a slope close to zero is unbounded and not informative." ///
+>              "Weights: cell employment. Robust SE in parentheses." ///
+>              "* \$p<0.10\$, ** \$p<0.05\$, *** \$p<0.01\$.")
+(file C:\Users\Erminia\Dropbox\Unemployment_Micro_Macro_Project\Do_files and README/tables/levelN_separate_CRISIS_2009_2021_classwkr_1994_2026_20261118.tex not found)
+(output written to C:\Users\Erminia\Dropbox\Unemployment_Micro_Macro_Project\Do_files and README/tables/levelN_separate_CRISIS_2009_2021_classwkr_1994_2026_20261118.tex)
+
+. 
+. 
+. di as text _n "Run finished: `c(current_date)' `c(current_time)'"
+
+Run finished:  3 Dec 2026 12:09:05
+
+. log close
+      name:  <unnamed>
+       log:  C:\Users\Erminia\Dropbox\Unemployment_Micro_Macro_Project\Do_files and README/logs/OP_levelN_crisis_2009_2021_classwkr_1994_2026.log
+  log type:  text
+ closed on:   3 Dec 2026, 12:09:05
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------

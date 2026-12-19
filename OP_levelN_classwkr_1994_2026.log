@@ -1,0 +1,1319 @@
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+      name:  <unnamed>
+       log:  C:\Users\Erminia\Dropbox\Unemployment_Micro_Macro_Project\Do_files and README/logs/OP_levelN_classwkr_1994_2026.log
+  log type:  text
+ opened on:   3 Dec 2026, 11:57:55
+
+. 
+. * ---- everything below is the echoed log, from line 7 to "log close" ----------
+. di as text "Run started: `c(current_date)' `c(current_time)'"
+Run started:  3 Dec 2026 11:57:55
+
+. di as text "Raw file: $RAWFILE     Years: $Y0-$Y1"
+Raw file: C:\Users\Erminia\Dropbox\Unemployment_Micro_Macro_Project\Do_files and README/cps_00031.dta     Years: 1994-2026
+
+. 
+. 
+. *-----------------------------------------------------------------------------
+. * 1. LOAD THE DATA, KEEP ASEC RECORDS, FIX THE 2014 WEIGHTS
+. *-----------------------------------------------------------------------------
+. * 1a. Check that the extract contains every variable used below
+. local needed year asecwt age educ99 citizen uhrsworkly wkswork1 incwage classwkr
+
+. foreach v of local needed {
+  2.     capture quietly describe `v' using "$RAWFILE"
+  3.     if _rc {
+  4.         di as error "Variable `v' not found in $RAWFILE"
+  5.         exit 111
+  6.     }
+  7. }
+
+. 
+. * 1b. Load only these variables and only the chosen years
+. use `needed' if inrange(year, $Y0, $Y1) using "$RAWFILE", clear
+
+. tab year
+
+survey year |      Freq.     Percent        Cum.
+------------+-----------------------------------
+       1994 |    150,943        1.33        1.33
+       1995 |    149,642        1.32        2.65
+       1996 |    130,476        1.15        3.81
+       1997 |    131,854        1.16        4.97
+       1998 |    131,617        1.16        6.13
+       1999 |    132,324        1.17        7.30
+       2000 |    133,710        1.18        8.48
+       2001 |    218,269        1.93       10.41
+       2002 |    217,219        1.92       12.32
+       2003 |    216,424        1.91       14.24
+       2004 |    213,241        1.88       16.12
+       2005 |    210,648        1.86       17.98
+       2006 |    208,562        1.84       19.82
+       2007 |    206,639        1.82       21.64
+       2008 |    206,404        1.82       23.47
+       2009 |    207,921        1.84       25.30
+       2010 |    209,802        1.85       27.15
+       2011 |    204,983        1.81       28.96
+       2012 |    201,398        1.78       30.74
+       2013 |    202,634        1.79       32.53
+       2014 |    199,556        1.76       34.29
+       2015 |    199,024        1.76       36.05
+       2016 |    185,487        1.64       37.69
+       2017 |    185,914        1.64       39.33
+       2018 |    180,084        1.59       40.92
+       2019 |    180,101        1.59       42.51
+       2020 |    157,959        1.39       43.90
+       2021 |    163,543        1.44       45.34
+       2022 |  1,375,635       12.14       57.49
+       2023 |  1,341,221       11.84       69.33
+       2024 |  1,331,621       11.76       81.09
+       2025 |  1,183,956       10.45       91.54
+       2026 |    958,554        8.46      100.00
+------------+-----------------------------------
+      Total | 11,327,365      100.00
+
+. 
+. * 1c. ASEC records only (one record per person per year).
+. *     From 2022 the extract also contains monthly CPS records; only ASEC
+. *     records have the ASEC weight, wages and weeks worked.
+. keep if !missing(asecwt) & asecwt > 0
+(5,471,036 observations deleted)
+
+. tab year
+
+survey year |      Freq.     Percent        Cum.
+------------+-----------------------------------
+       1994 |    150,943        2.58        2.58
+       1995 |    149,642        2.56        5.13
+       1996 |    130,476        2.23        7.36
+       1997 |    131,854        2.25        9.61
+       1998 |    131,599        2.25       11.86
+       1999 |    132,309        2.26       14.12
+       2000 |    133,710        2.28       16.40
+       2001 |    218,269        3.73       20.13
+       2002 |    217,219        3.71       23.84
+       2003 |    216,424        3.70       27.53
+       2004 |    213,241        3.64       31.17
+       2005 |    210,648        3.60       34.77
+       2006 |    208,562        3.56       38.33
+       2007 |    206,639        3.53       41.86
+       2008 |    206,404        3.52       45.39
+       2009 |    207,921        3.55       48.94
+       2010 |    209,802        3.58       52.52
+       2011 |    204,983        3.50       56.02
+       2012 |    201,398        3.44       59.46
+       2013 |    202,634        3.46       62.92
+       2014 |    199,556        3.41       66.33
+       2015 |    199,024        3.40       69.72
+       2016 |    185,487        3.17       72.89
+       2017 |    185,914        3.17       76.07
+       2018 |    180,084        3.08       79.14
+       2019 |    180,101        3.08       82.22
+       2020 |    157,959        2.70       84.91
+       2021 |    163,543        2.79       87.71
+       2022 |    152,732        2.61       90.31
+       2023 |    146,133        2.50       92.81
+       2024 |    144,265        2.46       95.27
+       2025 |    142,125        2.43       97.70
+       2026 |    134,729        2.30      100.00
+------------+-----------------------------------
+      Total |  5,856,329      100.00
+
+. 
+. * Check: weighted population per year should be roughly 260-340 million
+. tabstat asecwt, by(year) stat(sum) format(%15.0fc)     // 2014 ~627m before fix
+
+Summary for variables: asecwt
+Group variable: year (survey year)
+
+    year |             Sum
+---------+----------------
+    1994 |     259,752,595
+    1995 |     262,104,729
+    1996 |     264,314,164
+    1997 |     266,792,407
+    1998 |     269,093,736
+    1999 |     271,742,834
+    2000 |     274,087,002
+    2001 |     279,517,360
+    2002 |     282,081,971
+    2003 |     285,933,410
+    2004 |     288,280,465
+    2005 |     291,166,198
+    2006 |     293,834,358
+    2007 |     296,824,002
+    2008 |     299,105,719
+    2009 |     301,482,827
+    2010 |     304,281,698
+    2011 |     306,553,211
+    2012 |     308,827,259
+    2013 |     311,116,170
+    2014 |     626,838,616
+    2015 |     316,167,949
+    2016 |     318,868,490
+    2017 |     320,371,997
+    2018 |     323,156,083
+    2019 |     324,355,841
+    2020 |     327,601,105
+    2021 |     328,059,480
+    2022 |     328,721,881
+    2023 |     330,631,702
+    2024 |     332,382,485
+    2025 |     337,689,642
+    2026 |     338,554,894
+---------+----------------
+   Total |  10,270,292,279
+--------------------------
+
+. 
+. * 1d. 2014 ASEC: two samples (5/8 old income questions, 3/8 new), each weighted
+. *     to the full population. Halve the weights so 2014 counts once.
+. replace asecwt = asecwt/2 if year == 2014
+(199,556 real changes made)
+
+. tabstat asecwt, by(year) stat(sum) format(%15.0fc)     // 2014 now ~313m
+
+Summary for variables: asecwt
+Group variable: year (survey year)
+
+    year |             Sum
+---------+----------------
+    1994 |     259,752,595
+    1995 |     262,104,729
+    1996 |     264,314,164
+    1997 |     266,792,407
+    1998 |     269,093,736
+    1999 |     271,742,834
+    2000 |     274,087,002
+    2001 |     279,517,360
+    2002 |     282,081,971
+    2003 |     285,933,410
+    2004 |     288,280,465
+    2005 |     291,166,198
+    2006 |     293,834,358
+    2007 |     296,824,002
+    2008 |     299,105,719
+    2009 |     301,482,827
+    2010 |     304,281,698
+    2011 |     306,553,211
+    2012 |     308,827,259
+    2013 |     311,116,170
+    2014 |     313,419,308
+    2015 |     316,167,949
+    2016 |     318,868,490
+    2017 |     320,371,997
+    2018 |     323,156,083
+    2019 |     324,355,841
+    2020 |     327,601,105
+    2021 |     328,059,480
+    2022 |     328,721,881
+    2023 |     330,631,702
+    2024 |     332,382,485
+    2025 |     337,689,642
+    2026 |     338,554,894
+---------+----------------
+   Total |   9,956,872,972
+--------------------------
+
+. 
+. 
+. *-----------------------------------------------------------------------------
+. * 2. SUMMARY STATISTICS (person level, workers aged 15+)
+. *    Self-contained (preserve/restore): does not change the data used below.
+. *    Includes people aged 65+ so that the "Old (>64)" row can be shown.
+. *-----------------------------------------------------------------------------
+. preserve
+
+. 
+. * same worker definitions as the main sample, except the age limit
+. drop if missing(wkswork1)   | wkswork1 == 0
+(2,869,345 observations deleted)
+
+. drop if missing(uhrsworkly) | uhrsworkly == 0 | uhrsworkly >= $HRS_NIU
+(0 observations deleted)
+
+. keep if age >= 15
+(0 observations deleted)
+
+. 
+. gen byte s_imm = inlist(citizen, $CIT_NAT, $CIT_NON) ///
+>     if !missing(citizen) & citizen != 9
+
+. gen byte s_high = (educ99 >= $BA) if !missing(educ99) & educ99 > 0
+
+. drop if missing(s_imm, s_high)
+(0 observations deleted)
+
+. 
+. * age groups (Old = 65 and over)
+. gen byte s_young = inrange(age, 15, 30)
+
+. gen byte s_mid   = inrange(age, 31, 64)
+
+. gen byte s_old   = (age > 64)
+
+. gen byte s_low   = 1 - s_high
+
+. 
+. * hours and wage income (wage income: wage and salary workers with positive wages)
+. gen double s_hours = uhrsworkly
+
+. gen byte valid_wage = !missing(incwage) & incwage > 0 & incwage < 99999998
+
+. gen double s_wage = incwage if valid_wage & inrange(classwkr, 20, 28)
+(478,057 missing values generated)
+
+. 
+. * eight skill x nativity groups, defined WITHIN each age group
+. * (young groups are missing for other ages, so the mean is the share among the young)
+. gen byte g_ln_y = (s_low  == 1 & s_imm == 0) if s_young == 1
+(2,200,141 missing values generated)
+
+. gen byte g_ln_m = (s_low  == 1 & s_imm == 0) if s_mid   == 1
+(934,768 missing values generated)
+
+. gen byte g_hn_y = (s_high == 1 & s_imm == 0) if s_young == 1
+(2,200,141 missing values generated)
+
+. gen byte g_hn_m = (s_high == 1 & s_imm == 0) if s_mid   == 1
+(934,768 missing values generated)
+
+. gen byte g_li_y = (s_low  == 1 & s_imm == 1) if s_young == 1
+(2,200,141 missing values generated)
+
+. gen byte g_li_m = (s_low  == 1 & s_imm == 1) if s_mid   == 1
+(934,768 missing values generated)
+
+. gen byte g_hi_y = (s_high == 1 & s_imm == 1) if s_young == 1
+(2,200,141 missing values generated)
+
+. gen byte g_hi_m = (s_high == 1 & s_imm == 1) if s_mid   == 1
+(934,768 missing values generated)
+
+. 
+. label var s_imm   "Immigrant"
+
+. label var s_young "Young (15-30)"
+
+. label var s_mid   "Middle-aged (31-64)"
+
+. label var s_old   "Old (65 and over)"
+
+. label var s_high  "High skilled (degree or higher)"
+
+. label var s_low   "Low skilled (less than degree)"
+
+. label var s_hours "Usual weekly hours worked (last year)"
+
+. label var s_wage  "Wage and salary income (yearly)"
+
+. label var g_ln_y  "Low-skilled native (young)"
+
+. label var g_ln_m  "Low-skilled native (middle-aged)"
+
+. label var g_hn_y  "High-skilled native (young)"
+
+. label var g_hn_m  "High-skilled native (middle-aged)"
+
+. label var g_li_y  "Low-skilled immigrant (young)"
+
+. label var g_li_m  "Low-skilled immigrant (middle-aged)"
+
+. label var g_hi_y  "High-skilled immigrant (young)"
+
+. label var g_hi_m  "High-skilled immigrant (middle-aged)"
+
+. 
+. local sumvars s_imm s_young s_mid s_old s_high s_low s_hours s_wage ///
+>               g_ln_y g_ln_m g_hn_y g_hn_m g_li_y g_li_m g_hi_y g_hi_m
+
+. 
+. * checks: age groups and skill groups each sum to 1
+. assert s_young + s_mid + s_old == 1
+
+. assert s_high + s_low == 1
+
+. count
+  2,986,984
+
+. local Nobs = r(N)
+
+. local Nfmt : display %12.0fc `Nobs'
+
+. local Nfmt = trim("`Nfmt'")
+
+. di as result "Summary statistics sample: `Nfmt' observations"
+Summary statistics sample: 2,986,984 observations
+
+. 
+. if "$SUMW" == "w" {
+.     local wtnote "Means and standard deviations are weighted by the ASEC person weight."
+.     estpost summarize `sumvars' [aw=asecwt]
+
+             |  e(count)   e(sum_w)    e(mean)     e(Var)      e(sd)     e(min)     e(max)     e(sum) 
+-------------+----------------------------------------------------------------------------------------
+       s_imm |   2986984   5.20e+09   .1516308   .1286389   .3586627          0          1   7.88e+08 
+     s_young |   2986984   5.20e+09    .277625   .2005494   .4478274          0          1   1.44e+09 
+       s_mid |   2986984   5.20e+09   .6674257   .2219687   .4711356          0          1   3.47e+09 
+       s_old |   2986984   5.20e+09   .0549494   .0519299   .2278814          0          1   2.86e+08 
+      s_high |   2986984   5.20e+09   .3245344   .2192119   .4682007          0          1   1.69e+09 
+       s_low |   2986984   5.20e+09   .6754656   .2192119   .4682007          0          1   3.51e+09 
+     s_hours |   2986984   5.20e+09   38.67381   143.0368    11.9598          1         99   2.01e+11 
+      s_wage |   2508927   4.38e+09   45928.99   3.59e+09   59895.52          1    2199998   2.01e+14 
+      g_ln_y |    786843   1.44e+09   .6839712   .2161549   .4649246          0          1   9.87e+08 
+      g_ln_m |   2052216   3.47e+09   .5288382   .2491685   .4991678          0          1   1.83e+09 
+      g_hn_y |    786843   1.44e+09   .1969599   .1581669   .3977021          0          1   2.84e+08 
+      g_hn_m |   2052216   3.47e+09   .3034907   .2113842   .4597654          0          1   1.05e+09 
+      g_li_y |    786843   1.44e+09   .0913855   .0830343   .2881567          0          1   1.32e+08 
+      g_li_m |   2052216   3.47e+09   .1085849   .0967943   .3111178          0          1   3.77e+08 
+      g_hi_y |    786843   1.44e+09   .0276834    .026917   .1640642          0          1   3.99e+07 
+      g_hi_m |   2052216   3.47e+09   .0590862   .0555951   .2357861          0          1   2.05e+08 
+. }
+
+. else {
+.     local wtnote "Means and standard deviations are unweighted."
+.     estpost summarize `sumvars'
+. }
+
+. eststo sumstats
+
+. 
+. * row names for the LaTeX table (set here, so the table does not depend on labels)
+. local vl s_imm "Immigrant" s_young "Young (15--30)" ///
+>          s_mid "Middle-aged (31--64)" s_old "Old (65 and over)" ///
+>          s_high "High skilled (degree or higher)" ///
+>          s_low "Low skilled (less than degree)" ///
+>          s_hours "Usual weekly hours worked (last year)" ///
+>          s_wage "Wage and salary income (yearly)" ///
+>          g_ln_y "Low-skilled native (young)" ///
+>          g_ln_m "Low-skilled native (middle-aged)" ///
+>          g_hn_y "High-skilled native (young)" ///
+>          g_hn_m "High-skilled native (middle-aged)" ///
+>          g_li_y "Low-skilled immigrant (young)" ///
+>          g_li_m "Low-skilled immigrant (middle-aged)" ///
+>          g_hi_y "High-skilled immigrant (young)" ///
+>          g_hi_m "High-skilled immigrant (middle-aged)"
+
+. 
+. * (i) printed in the log
+. esttab sumstats, cells("mean(fmt(%12.3fc)) sd(fmt(%12.3fc))") ///
+>     nonumber nomtitle noobs collabels("Mean" "Std. Dev.") label varwidth(42)
+
+--------------------------------------------------------------------
+                                                   Mean    Std. Dev.
+--------------------------------------------------------------------
+Immigrant                                         0.152        0.359
+Young (15-30)                                     0.278        0.448
+Middle-aged (31-64)                               0.667        0.471
+Old (65 and over)                                 0.055        0.228
+High skilled (degree or higher)                   0.325        0.468
+Low skilled (less than degree)                    0.675        0.468
+Usual weekly hours worked (last year)            38.674       11.960
+Wage and salary income (yearly)              45,928.995   59,895.523
+Low-skilled native (young)                        0.684        0.465
+Low-skilled native (middle-aged)                  0.529        0.499
+High-skilled native (young)                       0.197        0.398
+High-skilled native (middle-aged)                 0.303        0.460
+Low-skilled immigrant (young)                     0.091        0.288
+Low-skilled immigrant (middle-aged)               0.109        0.311
+High-skilled immigrant (young)                    0.028        0.164
+High-skilled immigrant (middle-aged)              0.059        0.236
+--------------------------------------------------------------------
+
+. 
+. * (ii) saved as a LaTeX table (must run BEFORE restore)
+. esttab sumstats using "$TABS/summary_stats_${TAG}_${Y0}_${Y1}.tex", replace booktabs nonotes ///
+>     cells("mean(fmt(%12.3fc)) sd(fmt(%12.3fc))")                           ///
+>     nonumber nomtitle noobs collabels("Mean" "Std. Dev.")                  ///
+>     varlabels(`vl')                                                        ///
+>     substitute(\_ _)                                                       ///
+>     title("Summary statistics (CLASSWKR)\label{tab:summary-$TAG}")         ///
+>     addnotes("Notes: The number of observations is `Nfmt'."                ///
+>              "`wtnote'"                                                    ///
+>              "Sample: ASEC $Y0--$Y1, workers aged 15+ with positive weeks and usual hours." ///
+>              "Wage and salary income is for wage and salary workers (CLASSWKR 20--28) with positive wages." ///
+>              "The eight group rows are shares within the young and the middle-aged, respectively.")
+(file C:\Users\Erminia\Dropbox\Unemployment_Micro_Macro_Project\Do_files and README/tables/summary_stats_classwkr_1994_2026.tex not found)
+(output written to C:\Users\Erminia\Dropbox\Unemployment_Micro_Macro_Project\Do_files and README/tables/summary_stats_classwkr_1994_2026.tex)
+
+. 
+. restore
+
+. 
+. 
+. /*=============================================================================
+>   3. BUILD NATIONAL CELLS: year x age x skill x nativity
+> =============================================================================*/
+. 
+. *-----------------------------------------------------------------------------
+. * 3a. Show the category codes (globals in section 0 are set from these)
+. *-----------------------------------------------------------------------------
+. capture noisily label list EDUC99
+EDUC99:
+           0 niu
+           1 no school completed
+           4 1st-4th grade
+           5 5th-8th grade
+           6 9th grade
+           7 10th grade
+           8 11th grade
+           9 12th grade, no diploma
+          10 high school graduate, or ged
+          11 some college, no degree
+          12 associate degree, type of program not specified
+          13 associate degree, occupational program
+          14 associate degree, academic program
+          15 bachelors degree
+          16 masters degree
+          17 professional degree
+          18 doctorate degree
+
+. capture noisily label list CITIZEN
+CITIZEN:
+           1 born in u.s
+           2 born in u.s. outlying
+           3 born abroad of american parents
+           4 naturalized citizen
+           5 not a citizen
+           9 niu
+
+. capture noisily label list CLASSWKR
+CLASSWKR:
+           0 niu
+          10 self-employed
+          13 self-employed, not incorporated
+          14 self-employed, incorporated
+          20 works for wages or salary
+          21 wage/salary, private
+          22 private, for profit
+          23 private, nonprofit
+          24 wage/salary, government
+          25 federal government employee
+          26 armed forces
+          27 state government employee
+          28 local government employee
+          29 unpaid family worker
+          99 missing/unknown
+
+. summ uhrsworkly, detail
+
+            usual hours worked per week (last yr)
+-------------------------------------------------------------
+      Percentiles      Smallest
+ 1%            8              1
+ 5%           20              1
+10%           32              1       Obs           5,856,329
+25%           40              1       Sum of wgt.   5,856,329
+
+50%           65                      Mean           509.1845
+                        Largest       Std. dev.      480.1522
+75%          999            999
+90%          999            999       Variance       230546.1
+95%          999            999       Skewness       .0391961
+99%          999            999       Kurtosis       1.002854
+
+. tab uhrsworkly if uhrsworkly >= 95            // 99 = topcode, 999 = NIU
+
+usual hours |
+ worked per |
+ week (last |
+        yr) |      Freq.     Percent        Cum.
+------------+-----------------------------------
+         95 |        149        0.01        0.01
+         96 |        323        0.01        0.02
+         97 |         26        0.00        0.02
+         98 |        221        0.01        0.03
+         99 |      4,519        0.16        0.18
+        999 |  2,869,345       99.82      100.00
+------------+-----------------------------------
+      Total |  2,874,583      100.00
+
+. 
+. *-----------------------------------------------------------------------------
+. * 3b. Worker groups
+. *-----------------------------------------------------------------------------
+. * Immigrant = naturalised citizen or non-citizen (O&P: same definition).
+. * Diagnostic: years with no citizenship information (should be none from 1994)
+. capture noisily tab year if missing(citizen) | citizen == 9   // "no observations" = good
+no observations
+
+. gen byte immigrant = inlist(citizen, $CIT_NAT, $CIT_NON) ///
+>     if !missing(citizen) & citizen != 9
+
+. drop if missing(immigrant)
+(0 observations deleted)
+
+. label define IMM 0 "Native" 1 "Immigrant"
+
+. label values immigrant IMM
+
+. 
+. * Age groups (project definition)
+. gen byte age_cat = .
+(5,856,329 missing values generated)
+
+. replace age_cat = 1 if inrange(age, 15, 30)
+(1,223,190 real changes made)
+
+. replace age_cat = 2 if inrange(age, 31, 64)
+(2,559,267 real changes made)
+
+. keep if inlist(age_cat, 1, 2)
+(2,073,872 observations deleted)
+
+. label define AGECAT 1 "Young (15-30)" 2 "Middle-aged (31-64)"
+
+. label values age_cat AGECAT
+
+. 
+. * Skill: bachelor's degree or more = high skill (project definition)
+. gen byte skill_lev = .
+(3,782,457 missing values generated)
+
+. replace skill_lev = 1 if educ99 >= $BA & !missing(educ99)
+(1,005,205 real changes made)
+
+. replace skill_lev = 2 if educ99 <  $BA & educ99 > 0
+(2,777,252 real changes made)
+
+. drop if missing(skill_lev)
+(0 observations deleted)
+
+. label define SKILL 1 "High skill" 2 "Low skill"
+
+. label values skill_lev SKILL
+
+. 
+. tab age_cat skill_lev
+
+                    |       skill_lev
+            age_cat | High skil  Low skill |     Total
+--------------------+----------------------+----------
+      Young (15-30) |   175,931  1,047,259 | 1,223,190 
+Middle-aged (31-64) |   829,274  1,729,993 | 2,559,267 
+--------------------+----------------------+----------
+              Total | 1,005,205  2,777,252 | 3,782,457 
+
+. tab immigrant
+
+  immigrant |      Freq.     Percent        Cum.
+------------+-----------------------------------
+     Native |  3,193,439       84.43       84.43
+  Immigrant |    589,018       15.57      100.00
+------------+-----------------------------------
+      Total |  3,782,457      100.00
+
+. 
+. *-----------------------------------------------------------------------------
+. * 3c. Employment sample and wage sample
+. *     Hours: usual hours LAST YEAR x weeks LAST YEAR (same year as incwage),
+. *     as in O&P.
+. *-----------------------------------------------------------------------------
+. drop if missing(wkswork1)   | wkswork1 == 0
+(943,398 observations deleted)
+
+. drop if missing(uhrsworkly) | uhrsworkly == 0 | uhrsworkly >= $HRS_NIU
+(0 observations deleted)
+
+. 
+. * Wage sample (O&P): valid positive wage income AND wage/salary worker
+. * (O&P CPS: CLASSWKR 20-28). Hours and employment still count ALL workers.
+. gen byte valid_wage  = !missing(incwage) & incwage > 0 & incwage < 99999998
+
+. gen byte wage_earner = valid_wage & inrange(classwkr, 20, 28)
+
+. 
+. * Diagnostic: workers with wage income outside the wage/salary classes, by nativity
+. gen byte nonwage = valid_wage & !inrange(classwkr, 20, 28)
+
+. count if nonwage
+  267,835
+
+. tab immigrant nonwage [iw=asecwt] if valid_wage, row nofreq
+
+           |        nonwage
+ immigrant |         0          1 |     Total
+-----------+----------------------+----------
+    Native |     90.08       9.92 |    100.00 
+ Immigrant |     91.21       8.79 |    100.00 
+-----------+----------------------+----------
+     Total |     90.25       9.75 |    100.00 
+
+. 
+. * Why they are excluded (0 = NIU, 10-14 = self-employed, 29 = unpaid family,
+. * 99 = missing)
+. tab classwkr if nonwage, missing
+
+                class of worker |      Freq.     Percent        Cum.
+--------------------------------+-----------------------------------
+                            niu |    147,796       55.18       55.18
+self-employed, not incorporated |     29,021       10.84       66.02
+    self-employed, incorporated |     90,306       33.72       99.73
+           unpaid family worker |        712        0.27      100.00
+--------------------------------+-----------------------------------
+                          Total |    267,835      100.00
+
+. drop nonwage valid_wage
+
+. 
+. *-----------------------------------------------------------------------------
+. * 3d. Person-level variables, multiplied by the person weight
+. *-----------------------------------------------------------------------------
+. gen double ann_hours  = uhrsworkly * wkswork1               // annual hours, last year
+
+. 
+. gen double hours_tot  = ann_hours * asecwt                  // all workers
+
+. gen double hoursw_tot = ann_hours * asecwt if wage_earner   // wage earners
+(423,519 missing values generated)
+
+. gen double wbill_tot  = incwage   * asecwt if wage_earner   // earnings
+(423,519 missing values generated)
+
+. gen double emp_tot    = asecwt                              // employment
+
+. 
+. quietly summ hours_tot
+
+. scalar H_micro = r(sum)
+
+. 
+. *-----------------------------------------------------------------------------
+. * 3e. Collapse to national cells: year x age x skill x nativity
+. *-----------------------------------------------------------------------------
+. collapse (sum) hours=hours_tot hours_w=hoursw_tot wagebill=wbill_tot ///
+>                emp=emp_tot (count) nobs=asecwt,                     ///
+>          by(year age_cat skill_lev immigrant)
+
+. 
+. * Cell wage = total earnings / total hours of wage earners
+. *           = hours-weighted average hourly wage (O&P's hourly variable)
+. gen double wage = wagebill / hours_w
+
+. 
+. label var hours    "Total annual hours, all workers (weighted)"
+
+. label var hours_w  "Total annual hours, wage earners (weighted)"
+
+. label var wagebill "Total wage and salary income (weighted)"
+
+. label var emp      "Employment (weighted number of workers)"
+
+. label var nobs     "Number of survey respondents in the cell"
+
+. label var wage     "Average hourly wage (wagebill / hours_w)"
+
+. 
+. *-----------------------------------------------------------------------------
+. * 3f. Checks
+. *-----------------------------------------------------------------------------
+. quietly summ hours
+
+. assert reldif(r(sum), H_micro) < 1e-6            // collapse kept all hours
+
+. 
+. quietly levelsof year
+
+. local ny : word count `r(levels)'
+
+. assert _N == 8 * `ny'                            // 2 age x 2 skill x 2 nat.
+
+. assert hours > 0 & hours_w > 0 & wagebill > 0 & !missing(wage)
+
+. 
+. summ nobs, detail
+
+          Number of survey respondents in the cell
+-------------------------------------------------------------
+      Percentiles      Smallest
+ 1%          360            315
+ 5%          636            354
+10%          687            360       Obs                 264
+25%         2970            361       Sum of wgt.         264
+
+50%       4677.5                      Mean           10754.01
+                        Largest       Std. dev.      11123.87
+75%        18184          44377
+90%        25581          45905       Variance       1.24e+08
+95%        34490          46420       Skewness       1.310363
+99%        45905          47402       Kurtosis       4.026443
+
+. list year age_cat skill_lev immigrant nobs if nobs < 100, noobs
+
+. tabstat wage, by(year) stat(mean min max)
+
+Summary for variables: wage
+Group variable: year (survey year)
+
+    year |      Mean       Min       Max
+---------+------------------------------
+    1994 |  12.72431   7.33202  19.57406
+    1995 |  13.10227  7.752274  20.26662
+    1996 |  14.11419  7.783292  22.37383
+    1997 |   14.4381   7.91246  23.27934
+    1998 |  15.50593  8.502921  24.20552
+    1999 |  16.01719  9.125215  25.42983
+    2000 |  16.74654  8.942089   25.4803
+    2001 |  17.95233  9.637716  28.53002
+    2002 |  18.75662  10.49062  29.82613
+    2003 |   18.7202  10.75892  30.29794
+    2004 |  18.87789  10.36134  30.49891
+    2005 |   19.4778  10.44786   31.3464
+    2006 |  20.00646  10.58621  32.30778
+    2007 |  20.99544  10.99076  33.88304
+    2008 |  21.03113  11.65057  33.93898
+    2009 |  21.77438  11.71177   35.3497
+    2010 |  22.19796  12.16103  35.80416
+    2011 |  21.85145  11.97456  35.01894
+    2012 |  22.64122  12.14013  36.89151
+    2013 |  23.04891  12.53279  36.92828
+    2014 |  23.82003  12.87933  37.92712
+    2015 |  24.06937  13.71593  38.85159
+    2016 |  25.12034  14.13945  40.83407
+    2017 |  26.32705  15.29615  42.13039
+    2018 |  26.87387  15.15532  42.99684
+    2019 |  27.28364  14.56469   44.7934
+    2020 |   28.9443  15.99007  47.46241
+    2021 |  30.05746   16.6486  47.27371
+    2022 |  31.24767   18.2229   49.5236
+    2023 |  33.55141  17.90773  53.88962
+    2024 |  34.27365  20.09496  53.16703
+    2025 |   36.6316  21.28328  58.02029
+    2026 |  37.06253  20.66045  58.46209
+---------+------------------------------
+   Total |  22.88616   7.33202  58.46209
+----------------------------------------
+
+. 
+. save "$OUT/cells_national_${TAG}_${Y0}_${Y1}.dta", replace
+(file C:\Users\Erminia\Dropbox\Unemployment_Micro_Macro_Project\Do_files and README/data_clean/cells_national_classwkr_1994_2026.dta not found)
+file C:\Users\Erminia\Dropbox\Unemployment_Micro_Macro_Project\Do_files and README/data_clean/cells_national_classwkr_1994_2026.dta saved
+
+. 
+. 
+. /*=============================================================================
+>   4. LEVEL N REGRESSION (immigrants vs natives, OLS)
+> 
+>      ln(w_I/w_N) = group FE + year FE - (1/sigma_N) ln(H_I/H_N) + u   (O&P eq. 8)
+> =============================================================================*/
+. 
+. *-----------------------------------------------------------------------------
+. * 4a. Natives and immigrants side by side (suffix 0 = natives, 1 = immigrants)
+. *-----------------------------------------------------------------------------
+. reshape wide hours hours_w wagebill emp nobs wage, ///
+>     i(year age_cat skill_lev) j(immigrant)
+(j = 0 1)
+
+Data                               Long   ->   Wide
+-----------------------------------------------------------------------------
+Number of observations              264   ->   132         
+Number of variables                  10   ->   15          
+j variable (2 values)         immigrant   ->   (dropped)
+xij variables:
+                                  hours   ->   hours0 hours1
+                                hours_w   ->   hours_w0 hours_w1
+                               wagebill   ->   wagebill0 wagebill1
+                                    emp   ->   emp0 emp1
+                                   nobs   ->   nobs0 nobs1
+                                   wage   ->   wage0 wage1
+-----------------------------------------------------------------------------
+
+. assert !missing(wage0, wage1, hours0, hours1)
+
+. 
+. quietly levelsof year
+
+. local ny : word count `r(levels)'
+
+. assert _N == 4 * `ny'
+
+. 
+. *-----------------------------------------------------------------------------
+. * 4b. Regression variables
+. *-----------------------------------------------------------------------------
+. gen double lnrelw  = ln(wage1/wage0)      // relative wage, immigrant/native
+
+. gen double lnrelh  = ln(hours1/hours0)    // relative hours, immigrant/native
+
+. gen double empcell = emp0 + emp1          // regression weight
+
+. egen group = group(age_cat skill_lev), label
+
+. 
+. label var lnrelw  "ln(w_imm / w_nat)"
+
+. label var lnrelh  "ln(H_imm / H_nat)"
+
+. label var empcell "Cell employment (weight)"
+
+. 
+. bysort group: summ lnrelh                 // identifying variation
+
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+-> group = Young (15-30) High skill
+
+    Variable |        Obs        Mean    Std. dev.       Min        Max
+-------------+---------------------------------------------------------
+      lnrelh |         33   -2.036067    .1722393   -2.48635   -1.80882
+
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+-> group = Young (15-30) Low skill
+
+    Variable |        Obs        Mean    Std. dev.       Min        Max
+-------------+---------------------------------------------------------
+      lnrelh |         33   -1.881461    .1619519  -2.114356  -1.616128
+
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+-> group = Middle-aged (31-64) High skill
+
+    Variable |        Obs        Mean    Std. dev.       Min        Max
+-------------+---------------------------------------------------------
+      lnrelh |         33   -1.717428    .2318857  -2.222896  -1.315678
+
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+-> group = Middle-aged (31-64) Low skill
+
+    Variable |        Obs        Mean    Std. dev.       Min        Max
+-------------+---------------------------------------------------------
+      lnrelh |         33   -1.634061    .3112815  -2.285414  -1.219704
+
+
+. 
+. *-----------------------------------------------------------------------------
+. * 4c. Main regression
+. *-----------------------------------------------------------------------------
+. reg lnrelw lnrelh i.group i.year [aw=empcell], vce(robust)
+(sum of wgt is 4,910,964,613.67)
+
+Linear regression                               Number of obs     =        132
+                                                F(36, 95)         =     102.69
+                                                Prob > F          =     0.0000
+                                                R-squared         =     0.9577
+                                                Root MSE          =     .03008
+
+-------------------------------------------------------------------------------------------------
+                                |               Robust
+                         lnrelw | Coefficient  std. err.      t    P>|t|     [95% conf. interval]
+--------------------------------+----------------------------------------------------------------
+                         lnrelh |  -.0733457    .022756    -3.22   0.002     -.118522   -.0281694
+                                |
+                          group |
+       Young (15-30) Low skill  |  -.1878861   .0123745   -15.18   0.000    -.2124526   -.1633196
+Middle-aged (31-64) High skill  |  -.0931527   .0123226    -7.56   0.000    -.1176162   -.0686892
+ Middle-aged (31-64) Low skill  |  -.3211151   .0130775   -24.55   0.000    -.3470771    -.295153
+                                |
+                           year |
+                          1995  |   .0192743   .0330976     0.58   0.562    -.0464327    .0849812
+                          1996  |   .0099045   .0256806     0.39   0.701     -.041078    .0608869
+                          1997  |  -.0159538   .0323706    -0.49   0.623    -.0802176      .04831
+                          1998  |   .0136902   .0282945     0.48   0.630    -.0424815     .069862
+                          1999  |   .0155553   .0290722     0.54   0.594    -.0421602    .0732709
+                          2000  |   .0190491   .0265869     0.72   0.475    -.0337325    .0718307
+                          2001  |   .0227379   .0255717     0.89   0.376    -.0280285    .0735042
+                          2002  |   .0316294   .0309349     1.02   0.309    -.0297841    .0930429
+                          2003  |   .0273735   .0326352     0.84   0.404    -.0374155    .0921626
+                          2004  |   .0208048   .0260161     0.80   0.426    -.0308436    .0724532
+                          2005  |   .0359857   .0289575     1.24   0.217    -.0215022    .0934737
+                          2006  |   .0310804   .0265001     1.17   0.244    -.0215289    .0836897
+                          2007  |   .0431152   .0270012     1.60   0.114    -.0104891    .0967194
+                          2008  |   .0249001   .0267073     0.93   0.354    -.0281206    .0779208
+                          2009  |   .0312964   .0288142     1.09   0.280    -.0259071    .0884999
+                          2010  |   .0285581   .0271832     1.05   0.296    -.0254075    .0825236
+                          2011  |   .0322007   .0273617     1.18   0.242    -.0221191    .0865204
+                          2012  |   .0344553   .0271959     1.27   0.208    -.0195354     .088446
+                          2013  |   .0392221   .0325949     1.20   0.232     -.025487    .1039311
+                          2014  |   .0647965   .0325151     1.99   0.049     .0002459    .1293471
+                          2015  |   .0701864   .0314161     2.23   0.028     .0078175    .1325554
+                          2016  |   .0862727   .0295015     2.92   0.004     .0277048    .1448406
+                          2017  |   .1268403   .0403929     3.14   0.002     .0466503    .2070302
+                          2018  |    .094484   .0302225     3.13   0.002     .0344847    .1544832
+                          2019  |    .078808   .0367675     2.14   0.035     .0058153    .1518007
+                          2020  |      .0836   .0316648     2.64   0.010     .0207374    .1464625
+                          2021  |   .0859273   .0286075     3.00   0.003     .0291342    .1427205
+                          2022  |   .1068929    .027741     3.85   0.000     .0518201    .1619656
+                          2023  |   .0918772   .0428262     2.15   0.034     .0068564    .1768979
+                          2024  |   .0785056   .0302192     2.60   0.011      .018513    .1384982
+                          2025  |   .1247492    .030453     4.10   0.000     .0642924    .1852059
+                          2026  |   .0919563   .0310189     2.96   0.004      .030376    .1535367
+                                |
+                          _cons |  -.0846692   .0606674    -1.40   0.166    -.2051093    .0357708
+-------------------------------------------------------------------------------------------------
+
+. estimates store levelN_main
+
+. 
+. scalar b_N = _b[lnrelh]
+
+. scalar sigma_N = -1/b_N
+
+. di as result "-1/sigma_N = " b_N "   sigma_N = " sigma_N
+-1/sigma_N = -.07334567   sigma_N = 13.634069
+
+. * Report b and its SE (as O&P); delta-method CI for sigma unreliable near b = 0
+. 
+. 
+. /*=============================================================================
+>   5. RECOVER THETA_IMM (O&P p.176): theta_F,k = exp(phi_k)/(1+exp(phi_k))
+>      phi_k = group effects of the eq. 8 regression; year effects (phi_t,
+>      normalised to their mean) and residual left out -> time-invariant.
+>      Standardisation theta_F + theta_D = 1 (O&P p.160).
+> =============================================================================*/
+. estimates restore levelN_main
+(results levelN_main are active now)
+
+. predict double xbN, xb
+
+. 
+. gen double phit = 0                                   // base year = 0
+
+. quietly levelsof year, local(ylist)
+
+. foreach y of local ylist {
+  2.     if `y' > $Y0 quietly replace phit = _b[`y'.year] if year == `y'
+  3. }
+
+. quietly summ phit if group == 1                       // one value per year
+
+. scalar phit_bar = r(mean)
+
+. 
+. gen double baseN     = xbN - b_N*lnrelh - phit + scalar(phit_bar)   // phi_k
+
+. gen double theta_imm = exp(baseN) / (1 + exp(baseN))
+
+. gen double theta_nat = 1 - theta_imm
+
+. assert inrange(theta_imm, 0, 1)
+
+. 
+. * Check 1: theta constant over time within each group
+. bysort group: egen double sd_th = sd(theta_imm)
+
+. quietly summ sd_th
+
+. assert r(max) < 1e-10
+
+. drop sd_th
+
+. 
+. * Check 2: y = phi_k + (phi_t - mean) + b*x + u
+. predict double uN, resid
+
+. assert abs(lnrelw - (baseN + phit - scalar(phit_bar) + b_N*lnrelh + uN)) < 1e-8
+
+. 
+. tabstat theta_imm, by(group) stat(mean)
+
+Summary for variables: theta_imm
+Group variable: group (group(age_cat skill_lev))
+
+           group |      Mean
+-----------------+----------
+Young (15-30) Hi |  .4913319
+Young (15-30) Lo |   .444588
+Middle-aged (31- |  .4680863
+Middle-aged (31- |  .4119788
+-----------------+----------
+           Total |  .4539962
+----------------------------
+
+. 
+. * Robustness version (O&P EXP do-file): time-varying theta incl. year FE
+. gen double theta_imm_tv = exp(xbN - b_N*lnrelh) / (1 + exp(xbN - b_N*lnrelh))
+
+. 
+. gen double sigma_N_hat = scalar(sigma_N)
+
+. save "$OUT/cells_levelN_${TAG}_${Y0}_${Y1}.dta", replace
+(file C:\Users\Erminia\Dropbox\Unemployment_Micro_Macro_Project\Do_files and README/data_clean/cells_levelN_classwkr_1994_2026.dta not found)
+file C:\Users\Erminia\Dropbox\Unemployment_Micro_Macro_Project\Do_files and README/data_clean/cells_levelN_classwkr_1994_2026.dta saved
+
+. 
+. 
+. /*=============================================================================
+>   6. ROBUSTNESS (does not change the saved file)
+> =============================================================================*/
+. reg lnrelw lnrelh i.group i.year [aw=empcell] if year != 2020, vce(robust)
+(sum of wgt is 4,752,181,337.403)
+
+Linear regression                               Number of obs     =        128
+                                                F(35, 92)         =     102.67
+                                                Prob > F          =     0.0000
+                                                R-squared         =     0.9571
+                                                Root MSE          =     .03005
+
+-------------------------------------------------------------------------------------------------
+                                |               Robust
+                         lnrelw | Coefficient  std. err.      t    P>|t|     [95% conf. interval]
+--------------------------------+----------------------------------------------------------------
+                         lnrelh |  -.0713621   .0240534    -2.97   0.004    -.1191343     -.02359
+                                |
+                          group |
+       Young (15-30) Low skill  |  -.1873776   .0130183   -14.39   0.000     -.213233   -.1615222
+Middle-aged (31-64) High skill  |  -.0941407    .012727    -7.40   0.000    -.1194177   -.0688637
+ Middle-aged (31-64) Low skill  |  -.3200805   .0135779   -23.57   0.000    -.3470474   -.2931136
+                                |
+                           year |
+                          1995  |   .0192404   .0325784     0.59   0.556     -.045463    .0839438
+                          1996  |   .0097371   .0253155     0.38   0.701    -.0405416    .0600158
+                          1997  |  -.0162771   .0318966    -0.51   0.611    -.0796266    .0470723
+                          1998  |   .0133128   .0278598     0.48   0.634     -.042019    .0686447
+                          1999  |   .0151898   .0285812     0.53   0.596    -.0415749    .0719546
+                          2000  |   .0185667   .0264252     0.70   0.484    -.0339159    .0710494
+                          2001  |    .021982   .0254011     0.87   0.389    -.0284669    .0724308
+                          2002  |   .0308388   .0309287     1.00   0.321    -.0305882    .0922659
+                          2003  |   .0265622   .0323427     0.82   0.414    -.0376732    .0907976
+                          2004  |   .0199732   .0259172     0.77   0.443    -.0315005    .0714469
+                          2005  |   .0350928   .0287052     1.22   0.225    -.0219182    .0921038
+                          2006  |    .030147   .0266271     1.13   0.260    -.0227368    .0830308
+                          2007  |   .0420968   .0270426     1.56   0.123    -.0116123    .0958058
+                          2008  |    .023961   .0266498     0.90   0.371    -.0289677    .0768898
+                          2009  |    .030389   .0286006     1.06   0.291    -.0264143    .0871923
+                          2010  |   .0275877   .0271615     1.02   0.312    -.0263574    .0815328
+                          2011  |   .0311907   .0275163     1.13   0.260     -.023459    .0858404
+                          2012  |   .0334353   .0272489     1.23   0.223    -.0206834    .0875541
+                          2013  |    .038229   .0330069     1.16   0.250    -.0273255    .1037836
+                          2014  |   .0637768   .0326866     1.95   0.054    -.0011416    .1286952
+                          2015  |   .0691452   .0318433     2.17   0.032     .0059016    .1323888
+                          2016  |   .0852348   .0298291     2.86   0.005     .0259917    .1444779
+                          2017  |   .1257767   .0409671     3.07   0.003     .0444126    .2071409
+                          2018  |   .0933763   .0306801     3.04   0.003     .0324429    .1543097
+                          2019  |   .0777201    .037068     2.10   0.039     .0040998    .1513403
+                          2021  |   .0850057   .0287698     2.95   0.004     .0278664    .1421451
+                          2022  |   .1058635   .0279753     3.78   0.000     .0503021    .1614248
+                          2023  |   .0907772   .0433372     2.09   0.039     .0047059    .1768486
+                          2024  |   .0772977   .0307458     2.51   0.014     .0162338    .1383616
+                          2025  |   .1234782   .0309871     3.98   0.000     .0619352    .1850212
+                          2026  |   .0907339   .0312777     2.90   0.005     .0286137    .1528541
+                                |
+                          _cons |  -.0807173    .063863    -1.26   0.209    -.2075548    .0461202
+-------------------------------------------------------------------------------------------------
+
+. estimates store levelN_no2020
+
+. 
+. gen double lnrelemp = ln(emp1/emp0)       // employment instead of hours
+
+. reg lnrelw lnrelemp i.group i.year [aw=empcell], vce(robust)
+(sum of wgt is 4,910,964,613.67)
+
+Linear regression                               Number of obs     =        132
+                                                F(36, 95)         =     105.66
+                                                Prob > F          =     0.0000
+                                                R-squared         =     0.9583
+                                                Root MSE          =     .02987
+
+-------------------------------------------------------------------------------------------------
+                                |               Robust
+                         lnrelw | Coefficient  std. err.      t    P>|t|     [95% conf. interval]
+--------------------------------+----------------------------------------------------------------
+                       lnrelemp |  -.0785526    .023124    -3.40   0.001    -.1244596   -.0326456
+                                |
+                          group |
+       Young (15-30) Low skill  |  -.2012992   .0106452   -18.91   0.000    -.2224325   -.1801658
+Middle-aged (31-64) High skill  |  -.0936162   .0119211    -7.85   0.000    -.1172826   -.0699498
+ Middle-aged (31-64) Low skill  |  -.3204122   .0128222   -24.99   0.000    -.3458675   -.2949569
+                                |
+                           year |
+                          1995  |   .0190226   .0323245     0.59   0.558    -.0451496    .0831947
+                          1996  |   .0107744   .0246255     0.44   0.663    -.0381134    .0596621
+                          1997  |  -.0156309   .0312995    -0.50   0.619    -.0777682    .0465064
+                          1998  |    .013742   .0273066     0.50   0.616    -.0404686    .0679525
+                          1999  |    .015359   .0280852     0.55   0.586    -.0403971    .0711151
+                          2000  |   .0186352   .0258355     0.72   0.472    -.0326548    .0699251
+                          2001  |   .0227694   .0247148     0.92   0.359    -.0262956    .0718345
+                          2002  |   .0316784   .0303051     1.05   0.299    -.0284848    .0918416
+                          2003  |   .0272085   .0318941     0.85   0.396    -.0361093    .0905264
+                          2004  |   .0211379   .0251231     0.84   0.402    -.0287379    .0710136
+                          2005  |   .0360058   .0279302     1.29   0.200    -.0194426    .0914543
+                          2006  |   .0309341   .0256066     1.21   0.230    -.0199015    .0817696
+                          2007  |   .0433553    .026058     1.66   0.099    -.0083763    .0950868
+                          2008  |    .025711   .0258693     0.99   0.323    -.0256459     .077068
+                          2009  |   .0327643   .0282395     1.16   0.249    -.0232982    .0888267
+                          2010  |   .0310718   .0264912     1.17   0.244    -.0215199    .0836635
+                          2011  |   .0347952   .0266926     1.30   0.196    -.0181962    .0877867
+                          2012  |   .0367622    .026456     1.39   0.168    -.0157596     .089284
+                          2013  |   .0415033   .0315388     1.32   0.191    -.0211092    .1041158
+                          2014  |   .0672981    .031948     2.11   0.038     .0038733    .1307228
+                          2015  |   .0726542   .0308566     2.35   0.021     .0113961    .1339123
+                          2016  |    .088996   .0286885     3.10   0.003     .0320421    .1459499
+                          2017  |   .1294679    .039909     3.24   0.002     .0502385    .2086973
+                          2018  |   .0975309    .029546     3.30   0.001     .0388747    .1561872
+                          2019  |   .0820379   .0366686     2.24   0.028     .0092414    .1548343
+                          2020  |   .0866615   .0311641     2.78   0.007      .024793    .1485301
+                          2021  |   .0917624   .0281008     3.27   0.002     .0359753    .1475495
+                          2022  |   .1107133   .0271861     4.07   0.000     .0567422    .1646845
+                          2023  |   .0959126   .0429942     2.23   0.028     .0105583    .1812668
+                          2024  |   .0821851   .0295007     2.79   0.006     .0236187    .1407515
+                          2025  |    .128638   .0299849     4.29   0.000     .0691105    .1881656
+                          2026  |   .0958312   .0306365     3.13   0.002     .0350101    .1566522
+                                |
+                          _cons |  -.0936765   .0601432    -1.56   0.123    -.2130759    .0257229
+-------------------------------------------------------------------------------------------------
+
+. estimates store levelN_emp
+
+. 
+. reg lnrelw lnrelh i.group i.year, vce(robust)
+
+Linear regression                               Number of obs     =        132
+                                                F(36, 95)         =      81.67
+                                                Prob > F          =     0.0000
+                                                R-squared         =     0.9529
+                                                Root MSE          =     .03431
+
+-------------------------------------------------------------------------------------------------
+                                |               Robust
+                         lnrelw | Coefficient  std. err.      t    P>|t|     [95% conf. interval]
+--------------------------------+----------------------------------------------------------------
+                         lnrelh |  -.0515862   .0229659    -2.25   0.027    -.0971793   -.0059931
+                                |
+                          group |
+       Young (15-30) Low skill  |  -.1897567   .0106591   -17.80   0.000    -.2109177   -.1685957
+Middle-aged (31-64) High skill  |  -.1026403   .0106644    -9.62   0.000    -.1238117   -.0814688
+ Middle-aged (31-64) Low skill  |  -.3283857   .0127057   -25.85   0.000    -.3536096   -.3031618
+                                |
+                           year |
+                          1995  |   .0131713   .0369058     0.36   0.722     -.060096    .0864387
+                          1996  |   .0229257   .0256564     0.89   0.374    -.0280088    .0738602
+                          1997  |  -.0096877   .0282914    -0.34   0.733    -.0658532    .0464778
+                          1998  |    .032575   .0271651     1.20   0.233    -.0213545    .0865044
+                          1999  |   .0318848   .0275355     1.16   0.250    -.0227802    .0865497
+                          2000  |   .0598146   .0381273     1.57   0.120    -.0158776    .1355069
+                          2001  |   .0358628   .0236112     1.52   0.132    -.0110114    .0827369
+                          2002  |   .0537283   .0269618     1.99   0.049     .0002024    .1072542
+                          2003  |   .0418777   .0315268     1.33   0.187    -.0207109    .1044662
+                          2004  |   .0317288   .0240399     1.32   0.190    -.0159965    .0794541
+                          2005  |   .0480287   .0261464     1.84   0.069    -.0038785    .0999359
+                          2006  |   .0481324   .0248964     1.93   0.056    -.0012931    .0975579
+                          2007  |   .0527405   .0250204     2.11   0.038     .0030687    .1024124
+                          2008  |   .0306209   .0255369     1.20   0.233    -.0200762    .0813179
+                          2009  |   .0317749   .0271528     1.17   0.245    -.0221302      .08568
+                          2010  |   .0369161   .0251743     1.47   0.146    -.0130612    .0868934
+                          2011  |   .0389076   .0270508     1.44   0.154     -.014795    .0926103
+                          2012  |   .0496033   .0245696     2.02   0.046     .0008265    .0983801
+                          2013  |   .0655449   .0287435     2.28   0.025     .0084818    .1226081
+                          2014  |   .0815694   .0344224     2.37   0.020     .0132323    .1499064
+                          2015  |   .0840814   .0284275     2.96   0.004     .0276456    .1405171
+                          2016  |   .0885134   .0320352     2.76   0.007     .0249155    .1521114
+                          2017  |   .1386743   .0418879     3.31   0.001     .0555163    .2218323
+                          2018  |   .1126949   .0268406     4.20   0.000     .0594096    .1659802
+                          2019  |   .0757827   .0343839     2.20   0.030      .007522    .1440435
+                          2020  |   .1021699   .0274327     3.72   0.000      .047709    .1566307
+                          2021  |    .105616   .0295723     3.57   0.001     .0469075    .1643245
+                          2022  |   .1221822   .0251676     4.85   0.000     .0722182    .1721462
+                          2023  |   .1092207      .0457     2.39   0.019     .0184947    .1999467
+                          2024  |   .0937684   .0268015     3.50   0.001     .0405608     .146976
+                          2025  |   .1379108   .0267824     5.15   0.000     .0847409    .1910806
+                          2026  |    .094042   .0268075     3.51   0.001     .0408225    .1472616
+                                |
+                          _cons |  -.0543755   .0573231    -0.95   0.345    -.1681762    .0594253
+-------------------------------------------------------------------------------------------------
+
+. estimates store levelN_unweighted
+
+. 
+. estimates table levelN_main levelN_no2020 levelN_emp levelN_unweighted, ///
+>     keep(lnrelh lnrelemp) b(%9.4f) se(%9.4f) stats(N r2)
+
+--------------------------------------------------------------
+    Variable | levelN_~n   leve~2020   levelN_~p   levelN_~d  
+-------------+------------------------------------------------
+      lnrelh |   -0.0733     -0.0714                 -0.0516  
+             |    0.0228      0.0241                  0.0230  
+    lnrelemp |                           -0.0786              
+             |                            0.0231              
+-------------+------------------------------------------------
+           N |       132         128         132         132  
+          r2 |    0.9577      0.9571      0.9583      0.9529  
+--------------------------------------------------------------
+                                                  Legend: b/se
+
+. 
+. 
+. /*=============================================================================
+>   7. LATEX TABLES  (requires: ssc install estout)
+>      Note: a literal $ inside Stata strings must be written as \$
+>      substitute(\_ _) keeps subscripts as subscripts in LaTeX
+> =============================================================================*/
+. 
+. * Implied sigma_N for each column (shown as an extra row)
+. foreach m in levelN_main levelN_no2020 levelN_unweighted {
+  2.     estimates restore `m'
+  3.     estadd scalar sigma = -1/_b[lnrelh] : `m'
+  4. }
+(results levelN_main are active now)
+(results levelN_no2020 are active now)
+(results levelN_unweighted are active now)
+
+. estimates restore levelN_emp
+(results levelN_emp are active now)
+
+. estadd scalar sigma = -1/_b[lnrelemp] : levelN_emp
+
+. 
+. * Table 3: Level N: elasticity of substitution between immigrants and natives
+. esttab levelN_main levelN_no2020 levelN_emp levelN_unweighted          ///
+>     using "$TABS/levelN_${TAG}_${Y0}_${Y1}.tex", replace booktabs nonotes ///
+>     substitute(\_ _)                                                   ///
+>     keep(lnrelh lnrelemp) order(lnrelh lnrelemp)                       ///
+>     b(3) se(3) star(* 0.10 ** 0.05 *** 0.01)                           ///
+>     coeflabels(lnrelh "ln(\$H_{imm}/H_{nat}\$) (hours)"                ///
+>                lnrelemp "ln(\$E_{imm}/E_{nat}\$) (employment)")        ///
+>     mtitles("Main" "Excl. 2020" "Employment" "Unweighted")             ///
+>     stats(sigma N r2,                                                  ///
+>           labels("Implied \$\sigma_N\$" "Observations" "\$R^2\$")      ///
+>           fmt(1 0 3))                                                  ///
+>     title("Level N: elasticity of substitution between immigrants and natives (CLASSWKR)\label{tab:levelN-$TAG}") ///
+>     addnotes("OLS. Dependent variable: ln(\$w_{imm}/w_{nat}\$), hourly wages."     ///
+>              "Wage sample: wage and salary workers, CLASSWKR 20--28 (as in O\&P)." ///
+>              "All columns include age \$\times\$ skill and year fixed effects."    ///
+>              "Weights: cell employment (col. 4 unweighted). Robust SE in parentheses." ///
+>              "CPS ASEC $Y0--$Y1; 4 groups \$\times\$ years cells."                ///
+>              "* \$p<0.10\$, ** \$p<0.05\$, *** \$p<0.01\$.")
+(file C:\Users\Erminia\Dropbox\Unemployment_Micro_Macro_Project\Do_files and README/tables/levelN_classwkr_1994_2026.tex not found)
+(output written to C:\Users\Erminia\Dropbox\Unemployment_Micro_Macro_Project\Do_files and README/tables/levelN_classwkr_1994_2026.tex)
+
+. 
+. * θ table (not in the write-up): Relative productivity of immigrants by group (O&P p.176)
+. tabstat theta_imm, by(group) stat(mean) save
+
+Summary for variables: theta_imm
+Group variable: group (group(age_cat skill_lev))
+
+           group |      Mean
+-----------------+----------
+Young (15-30) Hi |  .4913319
+Young (15-30) Lo |   .444588
+Middle-aged (31- |  .4680863
+Middle-aged (31- |  .4119788
+-----------------+----------
+           Total |  .4539962
+----------------------------
+
+. matrix TH = r(Stat1) \ r(Stat2) \ r(Stat3) \ r(Stat4)
+
+. matrix rownames TH = "Young (15-30), high skill" "Young (15-30), low skill" ///
+>                      "Middle-aged (31-64), high skill" "Middle-aged (31-64), low skill"
+
+. matrix colnames TH = "theta_imm"
+
+. esttab matrix(TH, fmt(3)) using "$TABS/theta_${TAG}_${Y0}_${Y1}.tex", replace booktabs ///
+>     substitute(\_ _)                                                     ///
+>     nomtitles collabels("\$\theta_{imm}\$")                              ///
+>     title("Relative productivity of immigrants by group (CLASSWKR)\label{tab:theta-$TAG}") ///
+>     addnotes("\$\theta_{imm} = \exp(\phi_k)/(1+\exp(\phi_k))\$ from the group effects" ///
+>              "of the main regression (O\&P 2012, p. 176); \$\theta_{nat} = 1-\theta_{imm}\$.")
+(file C:\Users\Erminia\Dropbox\Unemployment_Micro_Macro_Project\Do_files and README/tables/theta_classwkr_1994_2026.tex not found)
+(output written to C:\Users\Erminia\Dropbox\Unemployment_Micro_Macro_Project\Do_files and README/tables/theta_classwkr_1994_2026.tex)
+
+. 
+. di as text "Run finished: `c(current_date)' `c(current_time)'"
+Run finished:  3 Dec 2026 11:59:29
+
+. log close
+      name:  <unnamed>
+       log:  C:\Users\Erminia\Dropbox\Unemployment_Micro_Macro_Project\Do_files and README/logs/OP_levelN_classwkr_1994_2026.log
+  log type:  text
+ closed on:   3 Dec 2026, 11:59:29
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------

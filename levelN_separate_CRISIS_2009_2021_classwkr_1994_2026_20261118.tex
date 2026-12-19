@@ -1,0 +1,28 @@
+\begin{table}[htbp]\centering
+\def\sym#1{\ifmmode^{#1}\else\(^{#1}\)\fi}
+\caption{Table 4a: Separate regressions by group with crisis dummies for survey years 2009 and 2021 (income years 2008 and 2020) (CLASSWKR)\label{tab:levelN-separate-crisis-a}}
+\begin{tabular}{l*{4}{c}}
+\toprule
+            &\multicolumn{2}{c}{Young (15--30)}         &\multicolumn{2}{c}{Middle-aged (31--64)}   \\\cmidrule(lr){2-3}\cmidrule(lr){4-5}
+            &\multicolumn{1}{c}{(1) High skill}&\multicolumn{1}{c}{(2) Low skill}&\multicolumn{1}{c}{(3) High skill}&\multicolumn{1}{c}{(4) Low skill}\\
+\midrule
+ln($H_{imm}/H_{nat}$)&       0.150\sym{***}&      -0.066         &       0.152\sym{***}&      -0.008         \\
+            &     (0.041)         &     (0.050)         &     (0.025)         &     (0.015)         \\
+\addlinespace
+Dummy, survey year 2009&      -0.062\sym{***}&      -0.032\sym{***}&      -0.031\sym{***}&       0.002         \\
+            &     (0.008)         &     (0.008)         &     (0.005)         &     (0.004)         \\
+\addlinespace
+Dummy, survey year 2021&       0.088\sym{***}&       0.011         &       0.004         &       0.022\sym{***}\\
+            &     (0.008)         &     (0.019)         &     (0.006)         &     (0.006)         \\
+\midrule
+Implied $\sigma_N$&        -6.7         &        15.1         &        -6.6         &       122.7         \\
+$R^2$       &       0.346         &       0.065         &       0.635         &       0.036         \\
+Observations&          33         &          33         &          33         &          33         \\
+\bottomrule
+\multicolumn{5}{l}{\footnotesize OLS, as in Table 4, plus dummies for survey years 2009 and 2021. ASEC survey year $t$ reports wages and hours of year $t-1$, so the 2008 and 2020 crises appear in survey years 2009 and 2021.}\\
+\multicolumn{5}{l}{\footnotesize Each dummy absorbs one observation; the slope is estimated from the remaining 31 years. The SE of a dummy is not informative (its observation is fitted exactly).}\\
+\multicolumn{5}{l}{\footnotesize A positive coefficient implies a negative $\sigma_N$ (not identified); an implied $\sigma_N$ from a slope close to zero is unbounded and not informative.}\\
+\multicolumn{5}{l}{\footnotesize Weights: cell employment. Robust SE in parentheses.}\\
+\multicolumn{5}{l}{\footnotesize * $p<0.10$, ** $p<0.05$, *** $p<0.01$.}\\
+\end{tabular}
+\end{table}

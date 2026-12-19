@@ -1,0 +1,968 @@
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+      name:  <unnamed>
+       log:  C:\Users\Erminia\Dropbox\Unemployment_Micro_Macro_Project\Do_files and README/logs/OP_n-1_CORE_classwkr_1994_2026.log
+  log type:  text
+ opened on:   3 Dec 2026, 12:09:40
+
+. 
+. *--- settings (hard-coded) ---
+. global OUT    "$ROOT/data_clean"
+
+. global TABS   "$ROOT/tables"
+
+. global LVN    "cells_levelN_classwkr_1994_2026"
+
+. global RUN    "CORE"
+
+. global TAG    "classwkr"
+
+. global Y0     1994
+
+. global Y1     2026
+
+. global N1SPEC "D"
+
+. global S_IMP  "COL3"
+
+. global Q      "quietly"
+
+. global STAMP  "20261118"
+
+. global RUNDATE "18 Nov 2026"
+
+. 
+. di as text "Run started: `c(current_date)' `c(current_time)'   VERSION: $RUN   (tables dated $RUNDATE)"
+Run started:  3 Dec 2026 12:09:40   VERSION: CORE   (tables dated 18 Nov 2026)
+
+. di as text "Input: $LVN.dta   Years: $Y0-$Y1   sigma: col. 3 ($N1SPEC)   theta: col. 4 FE, slope imposed ($S_IMP)"
+Input: cells_levelN_classwkr_1994_2026.dta   Years: 1994-2026   sigma: col. 3 (D)   theta: col. 4 FE, slope imposed (COL3)
+
+. 
+. * Fixed-effect sets (O&P Table 4, Model D columns)
+. local FE_D     "i.age_cat#i.year"                                            // col. 3
+
+. local FE_FULL  "i.age_cat#i.year i.age_cat#i.skill_lev i.skill_lev#i.year"   // col. 4
+
+. local FE_TI    "i.age_cat#i.year i.age_cat#i.skill_lev"                      // time-invariant theta (robustness version, printed only)   <-- changed
+
+. 
+. * Helper: first stage and second stage for ONE IV specification.
+. *   fsss y x z [if] [aw=w], tag(name) [ctrl(controls)] [nocons]
+. *   First stage : reg x on z + controls (same sample, weights, robust SE as 2SLS)
+. *   Second stage: ivregress 2sls y (x = z) + controls
+. *   nocons      : regression through the origin (needed for the N=33 contrasts)
+. capture program drop fsss
+
+. program define fsss
+  1.     syntax varlist(min=3 max=3) [if] [aweight/], TAG(string) [CTRL(string) NOCONS]
+  2.     tokenize `varlist'
+  3.     local y `1'
+  4.     local x `2'
+  5.     local z `3'
+  6.     local wt ""
+  7.     if "`exp'" != "" local wt "[aw=`exp']"
+  8.     local nc ""
+  9.     if "`nocons'" != "" local nc "noconstant"
+ 10. 
+.     quietly reg `x' `z' `ctrl' `wt' `if', vce(robust) `nc'
+ 11.     quietly test `z'
+ 12.     scalar f_reg = r(F)
+ 13.     estadd scalar F1 = r(F)
+ 14.     estimates store `tag'_fs
+ 15. 
+.     capture quietly ivregress 2sls `y' (`x' = `z') `ctrl' `wt' `if', vce(robust) `nc'
+ 16.     if _rc == 3200 {
+ 17.         * Stata's collinearity routine can fail (r(3200)) with heavily overlapping fixed
+.         * effects (O&P col. 4). Remove the redundant dummies explicitly and rerun.
+.         quietly _rmcoll `ctrl' `if', expand
+ 18.         local ctrl2 ""
+ 19.         foreach v in `r(varlist)' {
+ 20.             * skip ONLY terms Stata marks as omitted (e.g. 2o.age_cat#3o.year).
+.             * Do NOT skip "b" terms: 1b.age_cat#2.year is a real dummy, b only marks the base level of one factor.
+.             if !regexm("`v'", "[0-9]+o\.") local ctrl2 "`ctrl2' `v'"
+ 21.         }
+ 22.         di as text "  (fsss `tag': ivregress hit r(3200); redundant dummies dropped via _rmcoll)"
+ 23.         quietly ivregress 2sls `y' (`x' = `z') `ctrl2' `wt' `if', vce(robust) `nc'
+ 24.     }
+ 25.     else if _rc {
+ 26.         quietly ivregress 2sls `y' (`x' = `z') `ctrl' `wt' `if', vce(robust) `nc'   // shows the real error
+ 27.     }
+ 28.     quietly estat firststage
+ 29.     matrix FS = r(singleresults)
+ 30.     * robust first-stage F. After the r(3200) fallback estat firststage returns a wrong F
+.     * (2959.6 instead of 2.25 for col. 4), so then use the reg-based F, which is the same
+.     * quantity in every other specification (see the check loop in C6).
+.     if reldif(FS[1,4], scalar(f_reg)) < 1e-3 estadd scalar F1 = FS[1,4]
+ 31.     else                                      estadd scalar F1 = scalar(f_reg)
+ 32.     estadd scalar pR2   = FS[1,3]       // partial R2 of the instrument
+ 33.     estadd scalar sigma = -1/_b[`x']
+ 34.     estimates store `tag'_ss
+ 35. end
+
+. 
+. 
+. *-----------------------------------------------------------------------------
+. * C1. Load level-N cells (4 groups x years) and check them
+. *-----------------------------------------------------------------------------
+. use "$OUT/${LVN}.dta", clear
+
+. 
+. quietly levelsof year
+
+. local ny : word count `r(levels)'
+
+. assert `ny' == $Y1 - $Y0 + 1
+
+. assert _N == 4 * `ny'                       // 2 age x 2 skill rows per year
+
+. 
+. scalar sigma_N = sigma_N_hat[1]
+
+. di as result "sigma_N from level N = " sigma_N
+sigma_N from level N = 13.634069
+
+. assert sigma_N > 1                          // sanity check (rho = (sigma_N-1)/sigma_N > 0)
+
+. 
+. bysort group: egen double sd_chk = sd(theta_imm)
+
+. quietly summ sd_chk
+
+. assert r(max) < 1e-10                       // theta_imm constant over time in a group
+
+. drop sd_chk
+
+. tabstat theta_imm, by(group) stat(mean)
+
+Summary for variables: theta_imm
+Group variable: group (group(age_cat skill_lev))
+
+           group |      Mean
+-----------------+----------
+Young (15-30) Hi |  .4913319
+Young (15-30) Lo |   .444588
+Middle-aged (31- |  .4680863
+Middle-aged (31- |  .4119788
+-----------------+----------
+           Total |  .4539962
+----------------------------
+
+. 
+. 
+. *-----------------------------------------------------------------------------
+. * C2. Level N-1 variables
+. *     DIFF (vs O&P): composite of natives and immigrants uses OUR sigma_N and
+. *     theta_imm from the 1994-2026 level N run, not O&P's census values.
+. *-----------------------------------------------------------------------------
+. scalar rho = (scalar(sigma_N) - 1) / scalar(sigma_N)
+
+. di as result "rho = (sigma_N-1)/sigma_N = " rho
+rho = (sigma_N-1)/sigma_N = .92665433
+
+. 
+. gen double L_cell = (theta_nat * hours0^scalar(rho) + ///
+>                      theta_imm * hours1^scalar(rho))^(1/scalar(rho))
+
+. gen double w_cell = (wagebill0 + wagebill1) / (hours_w0 + hours_w1)
+
+. 
+. gen double lnw    = ln(w_cell)        // dependent variable
+
+. gen double lnL    = ln(L_cell)        // endogenous regressor
+
+. gen double lnHimm = ln(hours1)        // instrument: immigrant hours
+
+. assert !missing(lnw, lnL, lnHimm)
+
+. 
+. label var L_cell "CES composite of natives and immigrants"
+
+. label var w_cell "Average hourly wage, natives + immigrants"
+
+. label var lnw    "ln average wage of the cell"
+
+. label var lnL    "ln CES labour composite"
+
+. label var lnHimm "ln immigrant hours (instrument)"
+
+. summ lnw lnL lnHimm
+
+    Variable |        Obs        Mean    Std. dev.       Min        Max
+-------------+---------------------------------------------------------
+         lnw |        132    3.038442    .4436995   2.109302   4.056124
+         lnL |        132    24.07388    .7770148   22.57702   25.06639
+      lnHimm |        132    22.75318    .9085698   20.73396   24.08367
+
+. 
+. 
+. *-----------------------------------------------------------------------------
+. * C3. sigma_skill, POOLED: O&P Table 4 col. 3 (age x year FE), 2SLS
+. *     DIFF: O&P have 4 education x 8 experience groups; we have 2 x 2.
+. *-----------------------------------------------------------------------------
+. if "$N1SPEC" == "D" local FE_MAIN "`FE_D'"
+
+. else if "$N1SPEC" == "FULL" local FE_MAIN "`FE_FULL'"
+
+. else {
+.     di as error "N1SPEC must be D or FULL"
+.     exit 198
+. }
+
+. 
+. $Q ivregress 2sls lnw (lnL = lnHimm) `FE_MAIN' [aw=empcell], vce(robust)
+
+. estat firststage
+
+  First-stage regression summary statistics
+  --------------------------------------------------------------------------
+               |            Adjusted      Partial       Robust
+      Variable |   R-sq.       R-sq.        R-sq.       F(1,65)   Prob > F
+  -------------+------------------------------------------------------------
+           lnL |  0.9931      0.9861       0.9796       2644.22    0.0000
+  --------------------------------------------------------------------------
+
+
+. scalar b_S = _b[lnL]
+
+. nlcom sigma_skill: -1/_b[lnL]               // delta-method SE
+
+ sigma_skill: -1/_b[lnL]
+
+------------------------------------------------------------------------------
+         lnw | Coefficient  Std. err.      z    P>|z|     [95% conf. interval]
+-------------+----------------------------------------------------------------
+ sigma_skill |   1.440259   .0660623    21.80   0.000     1.310779    1.569739
+------------------------------------------------------------------------------
+
+. scalar sigma_skill = -1/scalar(b_S)
+
+. di as result "Spec $N1SPEC:  -1/sigma_skill = " b_S "   sigma_skill = " sigma_skill
+Spec D:  -1/sigma_skill = -.69431954   sigma_skill = 1.4402591
+
+. 
+. * admissibility checks (displayed, not asserted, so the run always completes)
+. if scalar(b_S) >= 0 di as error "POOLED slope is >= 0: sigma_skill not admissible"
+
+. else if scalar(sigma_skill) <= 1 di as text "sigma_skill <= 1: skill groups are gross complements; the CES composite is still defined"
+
+. 
+. 
+. *-----------------------------------------------------------------------------
+. * C3b. sigma_skill BY AGE GROUP (young, middle-aged), 2SLS
+. *      Within one age group age x year FE = year FE (2 skill cells x years),
+. *      so identification is the within-year high-vs-low contrast only.
+. *-----------------------------------------------------------------------------
+. forvalues a = 1/2 {
+  2.     $Q ivregress 2sls lnw (lnL = lnHimm) i.year [aw=empcell] if age_cat == `a', vce(robust)
+  3.     scalar b_age`a'   = _b[lnL]
+  4.     scalar sig_age`a' = -1/_b[lnL]
+  5.     if `a' == 1 di as text _n "==== sigma_skill, young ===="
+  6.     else        di as text _n "==== sigma_skill, middle-aged ===="
+  7.     nlcom (sigma_age`a': -1/_b[lnL])
+  8.     estat firststage
+  9.     di as result "sigma_skill (age group `a') = " sig_age`a'
+ 10.     if b_age`a' >= 0 di as error "  slope >= 0: not admissible"
+ 11.     else if sig_age`a' < 1 di as error "  sigma < 1: skills are gross COMPLEMENTS in this age group"
+ 12. }
+
+==== sigma_skill, young ====
+
+  sigma_age1: -1/_b[lnL]
+
+------------------------------------------------------------------------------
+         lnw | Coefficient  Std. err.      z    P>|z|     [95% conf. interval]
+-------------+----------------------------------------------------------------
+  sigma_age1 |   2.174686    .081149    26.80   0.000     2.015637    2.333735
+------------------------------------------------------------------------------
+
+  First-stage regression summary statistics
+  --------------------------------------------------------------------------
+               |            Adjusted      Partial       Robust
+      Variable |   R-sq.       R-sq.        R-sq.       F(1,32)   Prob > F
+  -------------+------------------------------------------------------------
+           lnL |  0.9816      0.9627       0.9813       2463.24    0.0000
+  --------------------------------------------------------------------------
+
+sigma_skill (age group 1) = 2.1746858
+
+==== sigma_skill, middle-aged ====
+
+  sigma_age2: -1/_b[lnL]
+
+------------------------------------------------------------------------------
+         lnw | Coefficient  Std. err.      z    P>|z|     [95% conf. interval]
+-------------+----------------------------------------------------------------
+  sigma_age2 |   1.063959   .0512607    20.76   0.000     .9634897    1.164428
+------------------------------------------------------------------------------
+
+  First-stage regression summary statistics
+  --------------------------------------------------------------------------
+               |            Adjusted      Partial       Robust
+      Variable |   R-sq.       R-sq.        R-sq.       F(1,32)   Prob > F
+  -------------+------------------------------------------------------------
+           lnL |  0.9833      0.9660       0.9830       1680.29    0.0000
+  --------------------------------------------------------------------------
+
+sigma_skill (age group 2) = 1.0639587
+
+. 
+. 
+. *-----------------------------------------------------------------------------
+. * C4. theta_skill: O&P Table 4 col. 4 fixed effects, SLOPE IMPOSED
+. *     Step 1 choose slope s (default: col. 3 estimate b_S = -1/sigma_skill)
+. *     Step 2 y_adj = lnw - s*lnL
+. *     Step 3 OLS of y_adj on FE_FULL (no endogenous regressor -> no IV needed)
+. *     Step 4 base = fitted values (= all fixed effects)
+. *     Step 5 theta = exp(base)/sum_k exp(base) within age x year
+. *     DIFF: O&P estimate the col. 4 slope freely. Here it is not identified
+. *     (first-stage F = 2.25 in the 1994-2026 run; see the free-slope table, levelN1_CORE_T2_freeslope), changed
+. *     so the slope is imposed at the col. 3 value.
+. *-----------------------------------------------------------------------------
+. if "$S_IMP" == "COL3" scalar s_imp = scalar(b_S)
+
+. else scalar s_imp = real("$S_IMP")
+
+. assert !missing(s_imp)
+
+. assert s_imp < 0
+
+. di as result "Slope imposed when recovering theta: s = " s_imp "   (implied sigma = " -1/scalar(s_imp) ")"
+Slope imposed when recovering theta: s = -.69431954   (implied sigma = 1.4402591)
+
+. 
+. gen double y_adj = lnw - scalar(s_imp)*lnL
+
+. 
+. $Q reg y_adj `FE_FULL' [aw=empcell]
+
+. di as result "Col. 4 FE regression: N = " e(N) "  residual df = " e(df_r) "  R2 = " e(r2)
+Col. 4 FE regression: N = 132  residual df = 32  R2 = .99979999
+
+. predict double baseF, xb
+
+. predict double uF, resid
+
+. 
+. bysort age_cat year: egen double mxF = max(baseF)
+
+. gen double eF = exp(baseF - mxF)
+
+. bysort age_cat year: egen double sum_eF = total(eF)
+
+. gen double theta_skill = eF / sum_eF
+
+. assert inrange(theta_skill, 0, 1)
+
+. 
+. * Check 1: lnw = base + s*lnL + residual (exact identity)
+. assert abs(lnw - (baseF + scalar(s_imp)*lnL + uF)) < 1e-8
+
+. * Check 2: theta_high + theta_low = 1 within each age group and year
+. bysort age_cat year: egen double sum_th = total(theta_skill)
+
+. assert abs(sum_th - 1) < 1e-10
+
+. drop sum_th
+
+. 
+. tabstat theta_skill, by(group) stat(mean sd min max)
+
+Summary for variables: theta_skill
+Group variable: group (group(age_cat skill_lev))
+
+           group |      Mean        SD       Min       Max
+-----------------+----------------------------------------
+Young (15-30) Hi |  .4454822   .048299  .3593259  .5205405
+Young (15-30) Lo |  .5545178   .048299  .4794595  .6406741
+Middle-aged (31- |  .5460234  .0485645  .4573627   .619997
+Middle-aged (31- |  .4539766  .0485645   .380003  .5426373
+-----------------+----------------------------------------
+           Total |        .5  .0696888  .3593259  .6406741
+----------------------------------------------------------
+
+. list year age_cat skill_lev theta_skill if inlist(year, $Y0, 2007, 2016, $Y1), sepby(year) noobs
+
+  +-----------------------------------------------------+
+  | year               age_cat    skill_lev   theta_s~l |
+  |-----------------------------------------------------|
+  | 1994         Young (15-30)   High skill   .35932586 |
+  | 1994         Young (15-30)    Low skill   .64067414 |
+  |-----------------------------------------------------|
+  | 2007         Young (15-30)    Low skill   .56529152 |
+  | 2007         Young (15-30)   High skill   .43470848 |
+  |-----------------------------------------------------|
+  | 2016         Young (15-30)    Low skill   .52795453 |
+  | 2016         Young (15-30)   High skill   .47204547 |
+  |-----------------------------------------------------|
+  | 2026         Young (15-30)    Low skill   .47945946 |
+  | 2026         Young (15-30)   High skill   .52054054 |
+  |-----------------------------------------------------|
+  | 1994   Middle-aged (31-64)    Low skill    .5426373 |
+  | 1994   Middle-aged (31-64)   High skill    .4573627 |
+  |-----------------------------------------------------|
+  | 2007   Middle-aged (31-64)    Low skill   .46389768 |
+  | 2007   Middle-aged (31-64)   High skill   .53610232 |
+  |-----------------------------------------------------|
+  | 2016   Middle-aged (31-64)   High skill   .57331568 |
+  | 2016   Middle-aged (31-64)    Low skill   .42668432 |
+  |-----------------------------------------------------|
+  | 2026   Middle-aged (31-64)   High skill   .61999697 |
+  | 2026   Middle-aged (31-64)    Low skill   .38000303 |
+  +-----------------------------------------------------+
+
+. 
+. 
+. *-----------------------------------------------------------------------------
+. * C4b. Sensitivity of theta_skill and L_age to the imposed slope s
+. *      (printed only; compared with the main version)
+. *-----------------------------------------------------------------------------
+. scalar eta_main = (scalar(sigma_skill) - 1) / scalar(sigma_skill)
+
+. gen double z_ct0 = theta_skill * L_cell^scalar(eta_main)
+
+. bysort age_cat year: egen double z_cs0 = total(z_ct0)
+
+. gen double lnLage_main = ln(z_cs0) / scalar(eta_main)
+
+. drop z_ct0 z_cs0
+
+. 
+. di as text _n "---- Sensitivity to the imposed slope s (main: s = " scalar(s_imp) ") ----"
+
+---- Sensitivity to the imposed slope s (main: s = -.69431954) ----
+
+. di as text "  s        mean theta_H young   mean theta_H middle   corr lnL_age   mean |diff| lnL_age"
+  s        mean theta_H young   mean theta_H middle   corr lnL_age   mean |diff| lnL_age
+
+. foreach s in -0.05 -0.5 `=scalar(b_S)' {
+  2.     quietly {
+  3.         gen double z_y = lnw - (`s')*lnL
+  4.         reg z_y `FE_FULL' [aw=empcell]
+  5.         predict double z_bb, xb
+  6.         bysort age_cat year: egen double z_mx = max(z_bb)
+  7.         gen double z_ee = exp(z_bb - z_mx)
+  8.         bysort age_cat year: egen double z_sm = total(z_ee)
+  9.         gen double z_th = z_ee / z_sm
+ 10.         gen double z_ct = z_th * L_cell^scalar(eta_main)
+ 11.         bysort age_cat year: egen double z_cs = total(z_ct)
+ 12.         gen double z_la = ln(z_cs) / scalar(eta_main)
+ 13.         gen double z_d  = abs(z_la - lnLage_main)
+ 14.         summ z_d, meanonly
+ 15.         local mad = r(mean)
+ 16.         corr z_la lnLage_main
+ 17.         local crr = r(rho)
+ 18.         summ z_th if age_cat == 1 & skill_lev == 1, meanonly
+ 19.         local thy = r(mean)
+ 20.         summ z_th if age_cat == 2 & skill_lev == 1, meanonly
+ 21.         local thm = r(mean)
+ 22.     }
+ 23.     di as text %8.3f `s' "      " %8.4f `thy' "             " %8.4f `thm' "          " %8.4f `crr' "        " %8.4f `mad'
+ 24.     drop z_y z_bb z_mx z_ee z_sm z_th z_ct z_cs z_la z_d
+ 25. }
+  -0.050        0.6143               0.6382            0.9951          0.1264
+  -0.500        0.4965               0.5744            0.9995          0.0376
+  -0.694        0.4455               0.5460            1.0000          0.0000
+
+. 
+. 
+. *-----------------------------------------------------------------------------
+. * C4c. Alternative theta_skill versions (saved as variables in the N-1 data file;   changed
+. *      printed for comparison, not used by level N-2)                               changed
+. *      (a) time-invariant: age x year + age x skill FE only
+. *      (b) exact calibration: no FE smoothing, theta from y_adj directly
+. *-----------------------------------------------------------------------------
+. $Q reg y_adj `FE_TI' [aw=empcell]
+
+. di as result "Time-invariant FE regression: residual df = " e(df_r) "  R2 = " e(r2)
+Time-invariant FE regression: residual df = 64  R2 = .98109841
+
+. predict double baseTI, xb
+
+. bysort age_cat year: egen double mxTI = max(baseTI)
+
+. gen double eTI = exp(baseTI - mxTI)
+
+. bysort age_cat year: egen double sumTI = total(eTI)
+
+. gen double theta_skill_ti = eTI / sumTI
+
+. assert inrange(theta_skill_ti, 0, 1)
+
+. bysort group: egen double sd_ti = sd(theta_skill_ti)
+
+. quietly summ sd_ti
+
+. assert r(max) < 1e-8                         // constant over time within group
+
+. drop sd_ti
+
+. 
+. bysort age_cat year: egen double mxC = max(y_adj)
+
+. gen double eC = exp(y_adj - mxC)
+
+. bysort age_cat year: egen double sumC = total(eC)
+
+. gen double theta_skill_cal = eC / sumC
+
+. assert inrange(theta_skill_cal, 0, 1)
+
+. 
+. tabstat theta_skill theta_skill_ti theta_skill_cal, by(group) stat(mean min max)
+
+Summary statistics: Mean, Min, Max
+Group variable: group (group(age_cat skill_lev))
+
+           group |  theta~ll  theta_~i  theta~al
+-----------------+------------------------------
+Young (15-30) Hi |  .4454822  .4520952  .4452512
+                 |  .3593259  .4520952  .3599774
+                 |  .5205405  .4520952  .5147478
+-----------------+------------------------------
+Young (15-30) Lo |  .5545178  .5479048  .5547488
+                 |  .4794595  .5479048  .4852522
+                 |  .6406741  .5479048  .6400226
+-----------------+------------------------------
+Middle-aged (31- |  .5460234  .5526956  .5460322
+                 |  .4573627  .5526956  .4571283
+                 |   .619997  .5526956  .6223895
+-----------------+------------------------------
+Middle-aged (31- |  .4539766  .4473044  .4539678
+                 |   .380003  .4473044  .3776105
+                 |  .5426373  .4473044  .5428717
+-----------------+------------------------------
+           Total |        .5        .5        .5
+                 |  .3593259  .4473044  .3599774
+                 |  .6406741  .5526956  .6400226
+------------------------------------------------
+
+. 
+. gen double sigma_skill_hat = scalar(sigma_skill)
+
+. gen double slope_imposed   = scalar(s_imp)
+
+. gen str4   n1spec          = "$N1SPEC"
+
+. gen str5   thetaspec       = "IMP"
+
+. gen str6   runtag          = "$RUN"
+
+. drop lnLage_main
+
+. save "$OUT/cells_levelN1_${RUN}_${TAG}_${Y0}_${Y1}_${N1SPEC}_thimp.dta", replace
+(file C:\Users\Erminia\Dropbox\Unemployment_Micro_Macro_Project\Do_files and README/data_clean/cells_levelN1_CORE_classwkr_1994_2026_D_thimp.dta not found)
+file C:\Users\Erminia\Dropbox\Unemployment_Micro_Macro_Project\Do_files and README/data_clean/cells_levelN1_CORE_classwkr_1994_2026_D_thimp.dta saved
+
+. 
+. 
+. *-----------------------------------------------------------------------------
+. * C5. Inputs for level N-2 (one row per age x year)
+. *     L_at = [ sum_k theta_akt * L_akt^eta ]^(1/eta),  eta = (sigma_skill-1)/sigma_skill
+. *-----------------------------------------------------------------------------
+. if scalar(sigma_skill) > 0 {
+.     scalar eta = (scalar(sigma_skill) - 1) / scalar(sigma_skill)
+. 
+.     preserve
+.     gen double comp_term = theta_skill * L_cell^scalar(eta)
+.     collapse (sum) comp_term hours_imm=hours1 wagebill0 wagebill1 ///
+>                    hours_w0 hours_w1 empcell, by(age_cat year)
+. 
+.     gen double L_age      = comp_term^(1/scalar(eta))
+.     gen double w_age      = (wagebill0 + wagebill1) / (hours_w0 + hours_w1)
+.     gen double lnL_age    = ln(L_age)
+.     gen double lnw_age    = ln(w_age)
+.     gen double lnHimm_age = ln(hours_imm)
+.     gen double sigma_N_hat     = scalar(sigma_N)
+.     gen double sigma_skill_hat = scalar(sigma_skill)
+.     gen double slope_imposed   = scalar(s_imp)
+.     gen str4   n1spec          = "$N1SPEC"
+.     gen str5   thetaspec       = "IMP"
+.     gen str6   runtag          = "$RUN"
+. 
+.     label var L_age      "CES composite of skill groups within age"
+.     label var w_age      "Average hourly wage of the age group"
+.     label var lnHimm_age "ln immigrant hours in the age group (instrument)"
+. 
+.     quietly levelsof year
+.     local ny : word count `r(levels)'
+.     assert _N == 2 * `ny'
+.     save "$OUT/cells_levelN2_${RUN}_${TAG}_${Y0}_${Y1}_${N1SPEC}_thimp.dta", replace
+(file C:\Users\Erminia\Dropbox\Unemployment_Micro_Macro_Project\Do_files and README/data_clean/cells_levelN2_CORE_classwkr_1994_2026_D_thimp.dta not found)
+file C:\Users\Erminia\Dropbox\Unemployment_Micro_Macro_Project\Do_files and README/data_clean/cells_levelN2_CORE_classwkr_1994_2026_D_thimp.dta saved
+.     restore
+. }
+
+. else {
+.     di as error "sigma_skill <= 0 (positive slope): composite for level N-2 cannot be built."
+. }
+
+. 
+. 
+. *-----------------------------------------------------------------------------
+. * C6. REPORTED ESTIMATES, each IV estimate as FIRST STAGE | SECOND STAGE
+. *     (unchanged: N = 132 pooled, 66 per age group)
+. *-----------------------------------------------------------------------------
+. fsss lnw lnL lnHimm [aw=empcell],                 tag(C_D)    ctrl(`FE_D')      // pooled
+
+added scalar:
+                 e(F1) =  2644.2244
+
+added scalar:
+                 e(F1) =  2644.2244
+
+added scalar:
+                e(pR2) =  .979637
+
+added scalar:
+              e(sigma) =  1.4402591
+
+. fsss lnw lnL lnHimm [aw=empcell] if age_cat==1,   tag(C_Y)    ctrl(i.year)      // young
+
+added scalar:
+                 e(F1) =  2463.2384
+
+added scalar:
+                 e(F1) =  2463.2384
+
+added scalar:
+                e(pR2) =  .98129941
+
+added scalar:
+              e(sigma) =  2.1746858
+
+. fsss lnw lnL lnHimm [aw=empcell] if age_cat==2,   tag(C_M)    ctrl(i.year)      // middle-aged
+
+added scalar:
+                 e(F1) =  1680.2881
+
+added scalar:
+                 e(F1) =  1680.2881
+
+added scalar:
+                e(pR2) =  .98297428
+
+added scalar:
+              e(sigma) =  1.0639587
+
+. fsss lnw lnL lnHimm [aw=empcell],                 tag(C_FULL) ctrl(`FE_FULL')   // O&P col. 4, slope free
+
+added scalar:
+                 e(F1) =  2.2465623
+
+added scalar:
+                 e(F1) =  2.2465623
+
+added scalar:
+                e(pR2) =  .0837685
+
+added scalar:
+              e(sigma) =  -6.223771
+
+. 
+. * Proof check: first-stage F in the first-stage column = F reported for 2SLS
+. di as text _n "---- check: first-stage F, reg-based vs estat firststage ----"
+
+---- check: first-stage F, reg-based vs estat firststage ----
+
+. foreach m in C_D C_Y C_M C_FULL {
+  2.     quietly estimates restore `m'_fs
+  3.     scalar f_a = e(F1)
+  4.     quietly estimates restore `m'_ss
+  5.     scalar f_b = e(F1)
+  6.     di as text "  `m': " %10.4f f_a "  vs " %10.4f f_b "   " cond(reldif(f_a,f_b) < 1e-3, "OK", "MISMATCH")
+  7. }
+  C_D:  2644.2244  vs  2644.2244   OK
+  C_Y:  2463.2384  vs  2463.2384   OK
+  C_M:  1680.2881  vs  1680.2881   OK
+  C_FULL:     2.2466  vs     2.2466   OK
+
+. 
+. estimates table C_D_ss C_Y_ss C_M_ss C_FULL_ss, keep(lnL) b(%9.4f) se(%9.4f) stats(N sigma F1)
+
+--------------------------------------------------------------
+    Variable |  C_D_ss      C_Y_ss      C_M_ss     C_FULL_ss  
+-------------+------------------------------------------------
+         lnL |   -0.6943     -0.4598     -0.9399      0.1607  
+             |    0.0318      0.0172      0.0453      0.1938  
+-------------+------------------------------------------------
+           N |       132          66          66         132  
+       sigma |    1.4403      2.1747      1.0640     -6.2238  
+          F1 | 2644.2244   2463.2384   1680.2881      2.2466  
+--------------------------------------------------------------
+                                                  Legend: b/se
+
+. 
+. 
+. *-----------------------------------------------------------------------------
+. * C6b. The same regressions with N = 33
+. *
+. *   Why the slope cannot change.  In the young (middle-aged) regression the controls
+. *   are year FE only: 2 skill rows per year, 33 years, N = 66. Year FE remove each
+. *   year's weighted mean, so the regression uses only the within-year difference
+. *   between the high-skill and the low-skill row. Written explicitly:
+. *        d ln w = -(1/sigma_skill) d ln L + error,    d = (high) - (low), 1 per year
+. *   with NO constant (there is no skill FE in the original) and weights
+. *   1/(1/w_high + 1/w_low). Slope = N=66 slope, exactly. Only the SE changes: the two
+. *   skill rows of a year share one error draw, so 66 rows overstate the information;
+. *   there are 33 independent contrasts.
+. *
+. *   Pooled column.  Its controls are age x year FE, so the same argument gives one
+. *   contrast per age x year cell = 66 contrasts (2 ages x 33 years), not 33.
+. *   Pooled can be 66, not 33, unless the two ages are collapsed into one regression
+. *   with a common year effect, which is a different specification.
+. *-----------------------------------------------------------------------------
+. preserve
+
+. keep year age_cat skill_lev lnw lnL lnHimm empcell
+
+. reshape wide lnw lnL lnHimm empcell, i(age_cat year) j(skill_lev)     // 1 = high skill, 2 = low skill
+(j = 1 2)
+
+Data                               Long   ->   Wide
+-----------------------------------------------------------------------------
+Number of observations              132   ->   66          
+Number of variables                   7   ->   10          
+j variable (2 values)         skill_lev   ->   (dropped)
+xij variables:
+                                    lnw   ->   lnw1 lnw2
+                                    lnL   ->   lnL1 lnL2
+                                 lnHimm   ->   lnHimm1 lnHimm2
+                                empcell   ->   empcell1 empcell2
+-----------------------------------------------------------------------------
+
+. assert _N == 2 * 33                                                    // 66 age x year contrasts
+
+. 
+. gen double dw = lnw1    - lnw2       // high minus low
+
+. gen double dL = lnL1    - lnL2
+
+. gen double dH = lnHimm1 - lnHimm2
+
+. gen double wt = 1 / (1/empcell1 + 1/empcell2)
+
+. 
+. fsss dw dL dH [aw=wt],                tag(N33_P) nocons     // pooled: 66 contrasts
+
+added scalar:
+                 e(F1) =  3262.4667
+
+added scalar:
+                 e(F1) =  3262.4667
+
+added scalar:
+                e(pR2) =  .979637
+
+added scalar:
+              e(sigma) =  1.4402591
+
+. fsss dw dL dH [aw=wt] if age_cat==1,  tag(N33_Y) nocons     // young: 33
+
+added scalar:
+                 e(F1) =  3150.0029
+
+added scalar:
+                 e(F1) =  3150.0029
+
+added scalar:
+                e(pR2) =  .98129941
+
+added scalar:
+              e(sigma) =  2.1746858
+
+. fsss dw dL dH [aw=wt] if age_cat==2,  tag(N33_M) nocons     // middle-aged: 33
+
+added scalar:
+                 e(F1) =  1890.5087
+
+added scalar:
+                 e(F1) =  1890.5087
+
+added scalar:
+                e(pR2) =  .98297428
+
+added scalar:
+              e(sigma) =  1.0639587
+
+. 
+. * checks: same slope as the N=66 / 132 regressions above
+. foreach p in P Y M {
+  2.     quietly estimates restore N33_`p'_ss
+  3.     scalar b_n33_`p' = _b[dL]
+  4. }
+
+. di as text _n "---- check: N=33 slope = original slope ----"
+
+---- check: N=33 slope = original slope ----
+
+. di as text "  pooled      : " %9.5f b_n33_P " vs " %9.5f b_S    "   " cond(abs(b_n33_P - b_S)    < 1e-5, "OK", "MISMATCH")
+  pooled      :  -0.69432 vs  -0.69432   OK
+
+. di as text "  young       : " %9.5f b_n33_Y " vs " %9.5f b_age1 "   " cond(abs(b_n33_Y - b_age1) < 1e-5, "OK", "MISMATCH")
+  young       :  -0.45984 vs  -0.45984   OK
+
+. di as text "  middle-aged : " %9.5f b_n33_M " vs " %9.5f b_age2 "   " cond(abs(b_n33_M - b_age2) < 1e-5, "OK", "MISMATCH")
+  middle-aged :  -0.93989 vs  -0.93989   OK
+
+. quietly estimates restore N33_Y_ss
+
+. assert e(N) == 33
+
+. quietly estimates restore N33_M_ss
+
+. assert e(N) == 33
+
+. 
+. estimates table N33_P_ss N33_Y_ss N33_M_ss, keep(dL) b(%9.4f) se(%9.4f) stats(N sigma F1)
+
+--------------------------------------------------
+    Variable | N33_P_ss    N33_Y_ss    N33_M_ss   
+-------------+------------------------------------
+          dL |   -0.6943     -0.4598     -0.9399  
+             |    0.0407      0.0209      0.0606  
+-------------+------------------------------------
+           N |        66          33          33  
+       sigma |    1.4403      2.1747      1.0640  
+          F1 | 3262.4667   3150.0029   1890.5087  
+--------------------------------------------------
+                                      Legend: b/se
+
+. restore
+
+. 
+. 
+. *-----------------------------------------------------------------------------
+. * C7. Printed in the log and saved as LaTeX (requires: ssc install estout)
+. *-----------------------------------------------------------------------------
+. * Pooled / young / middle-aged table (not in the write-up): N = 132 / 66 / 66      changed
+. esttab C_D_fs C_D_ss C_Y_fs C_Y_ss C_M_fs C_M_ss, keep(lnHimm lnL) b(3) se(3) star(* 0.10 ** 0.05 *** 0.01) ///
+>     mtitles("1st: pooled" "2nd: pooled" "1st: young" "2nd: young" "1st: mid" "2nd: mid")                    ///
+>     coeflabels(lnHimm "ln immigrant hours (instrument)" lnL "ln L (CES composite)")                         ///
+>     stats(F1 pR2 sigma N, labels("First-stage robust F" "Partial R2" "Implied sigma_skill" "Observations") fmt(2 3 2 0))
+
+------------------------------------------------------------------------------------------------------------
+                      (1)             (2)             (3)             (4)             (5)             (6)   
+              1st: pooled     2nd: pooled      1st: young      2nd: young        1st: mid        2nd: mid   
+------------------------------------------------------------------------------------------------------------
+ln immigra~)        0.963***                        0.918***                        1.016***                
+                  (0.019)                         (0.018)                         (0.025)                   
+
+ln L (CES ~)                       -0.694***                       -0.460***                       -0.940***
+                                  (0.032)                         (0.017)                         (0.045)   
+------------------------------------------------------------------------------------------------------------
+First-stag~F      2644.22         2644.22         2463.24         2463.24         1680.29         1680.29   
+Partial R2                          0.980                           0.981                           0.983   
+Implied si~l                         1.44                            2.17                            1.06   
+Observations          132             132              66              66              66              66   
+------------------------------------------------------------------------------------------------------------
+Standard errors in parentheses
+* p<0.10, ** p<0.05, *** p<0.01
+
+. 
+. esttab C_D_fs C_D_ss C_Y_fs C_Y_ss C_M_fs C_M_ss using "$TABS/levelN1_${RUN}_T1_main_${TAG}_${Y0}_${Y1}_${STAMP}.tex", ///
+>     replace booktabs nonotes substitute(\_ _) keep(lnHimm lnL) b(3) se(3) star(* 0.10 ** 0.05 *** 0.01)       ///
+>     mgroups("Pooled (age \$\times\$ year FE)" "Young (15--30)" "Middle-aged (31--64)", pattern(1 0 1 0 1 0)   ///
+>             prefix(\multicolumn{@span}{c}{) suffix(}) span erepeat(\cmidrule(lr){@span}))                     ///
+>     mtitles("First stage" "2SLS" "First stage" "2SLS" "First stage" "2SLS")                                   ///
+>     coeflabels(lnHimm "ln immigrant hours (instrument)" lnL "ln(\$L_{akt}\$) (CES composite)")               ///
+>     stats(F1 pR2 sigma N, labels("First-stage F" "Partial \$R^2\$" "Implied \$\sigma_{skill}\$" "Observations") fmt(1 3 2 0)) ///
+>     title("Level N-1 (CORE): elasticity between high- and low-skilled workers (CLASSWKR, $Y0--$Y1; run $RUNDATE)\label{tab:levelN1-CORE-main}") ///
+>     addnotes("Dep. var.: ln average hourly wage of the age \$\times\$ skill cell. First stage: ln L on ln immigrant hours and the same controls." ///
+>              "Second stage: 2SLS. Pooled: age \$\times\$ year FE (O\&P Table 4 col. 3 analogue); young/middle-aged: year FE within the age group." ///
+>              "Weights: cell employment. Robust SE in parentheses. * \$p<0.10\$, ** \$p<0.05\$, *** \$p<0.01\$.")
+(file C:\Users\Erminia\Dropbox\Unemployment_Micro_Macro_Project\Do_files and README/tables/levelN1_CORE_T1_main_classwkr_1994_2026_20261118.tex not found)
+(output written to C:\Users\Erminia\Dropbox\Unemployment_Micro_Macro_Project\Do_files and README/tables/levelN1_CORE_T1_main_classwkr_1994_2026_20261118.tex)
+
+. 
+. * N = 33 contrasts: screen version, then .tex below
+. esttab N33_P_fs N33_P_ss N33_Y_fs N33_Y_ss N33_M_fs N33_M_ss, keep(dH dL) b(3) se(3) star(* 0.10 ** 0.05 *** 0.01) ///
+>     mtitles("1st: pooled" "2nd: pooled" "1st: young" "2nd: young" "1st: mid" "2nd: mid")                    ///
+>     coeflabels(dH "diff. ln immigrant hours (instrument)" dL "diff. ln L (CES composite)")                   ///
+>     stats(F1 pR2 sigma N, labels("First-stage robust F" "Partial R2" "Implied sigma_skill" "Observations") fmt(2 3 2 0))
+
+------------------------------------------------------------------------------------------------------------
+                      (1)             (2)             (3)             (4)             (5)             (6)   
+              1st: pooled     2nd: pooled      1st: young      2nd: young        1st: mid        2nd: mid   
+------------------------------------------------------------------------------------------------------------
+diff. ln i~)        0.963***                        0.918***                        1.016***                
+                  (0.017)                         (0.016)                         (0.023)                   
+
+diff. ln L~)                       -0.694***                       -0.460***                       -0.940***
+                                  (0.041)                         (0.021)                         (0.061)   
+------------------------------------------------------------------------------------------------------------
+First-stag~F      3262.47         3262.47         3150.00         3150.00         1890.51         1890.51   
+Partial R2                          0.980                           0.981                           0.983   
+Implied si~l                         1.44                            2.17                            1.06   
+Observations           66              66              33              33              33              33   
+------------------------------------------------------------------------------------------------------------
+Standard errors in parentheses
+* p<0.10, ** p<0.05, *** p<0.01
+
+. 
+. esttab N33_P_fs N33_P_ss N33_Y_fs N33_Y_ss N33_M_fs N33_M_ss using "$TABS/levelN1_${RUN}_T7_N33_${TAG}_${Y0}_${Y1}_${STAMP}.tex", ///
+>     replace booktabs nonotes substitute(\_ _) keep(dH dL) b(3) se(3) star(* 0.10 ** 0.05 *** 0.01) ///
+>     mgroups("Pooled" "Young (15--30)" "Middle-aged (31--64)", pattern(1 0 1 0 1 0) ///
+>             prefix(\multicolumn{@span}{c}{) suffix(}) span erepeat(\cmidrule(lr){@span})) ///
+>     mtitles("1st stage" "2SLS" "1st stage" "2SLS" "1st stage" "2SLS") ///
+>     coeflabels(dH "Diff. ln imm. hours (instr.)" dL "Diff. ln(\$L_{akt}\$) (CES comp.)") ///
+>     stats(F1 pR2 sigma N, labels("First-stage F" "Partial \$R^2\$" "Implied \$\sigma_{skill}\$" "Observations") fmt(1 3 2 0)) ///
+>     title("Level N-1 (CORE), one high-minus-low contrast per year: elasticity between high- and low-skilled workers (CLASSWKR, 1994--2026; run $RUNDATE)\label{tab:levelN1-CORE-main33}") ///
+>     addnotes("Each variable is the high-skill minus the low-skill value of the same age group and year: 33 years = 33 observations per age group. Year effects cancel in the difference, so this is th
+> e original regression written with its independent contrasts: no constant, weights \$1/(1/w_{high} + 1/w_{low})\$ with \$w\$ = cell employment. The slope on diff. ln \$L\$ equals the 66-observation 
+> slope; the SE is larger (young 0.017 \$\to\$ 0.021, middle-aged 0.045 \$\to\$ 0.061, pooled 0.032 \$\to\$ 0.041). Pooled: age \$\times\$ year effects give one contrast per age \$\times\$ year cell, 
+> i.e. 66 (2 age groups \$\times\$ 33 years). Robust SE in parentheses. * \$p<0.10\$, ** \$p<0.05\$, *** \$p<0.01\$.")
+(file C:\Users\Erminia\Dropbox\Unemployment_Micro_Macro_Project\Do_files and README/tables/levelN1_CORE_T7_N33_classwkr_1994_2026_20261118.tex not found)
+(output written to C:\Users\Erminia\Dropbox\Unemployment_Micro_Macro_Project\Do_files and README/tables/levelN1_CORE_T7_N33_classwkr_1994_2026_20261118.tex)
+
+. 
+. * Free-slope table (not in the write-up): O&P col. 4 FE with the slope free (documents non-identification)     changed
+. esttab C_FULL_fs C_FULL_ss, keep(lnHimm lnL) b(3) se(3) star(* 0.10 ** 0.05 *** 0.01) ///
+>     mtitles("1st: col.4" "2nd: col.4")                                                ///
+>     coeflabels(lnHimm "ln immigrant hours (instrument)" lnL "ln L (CES composite)")  ///
+>     stats(F1 pR2 sigma N, labels("First-stage robust F" "Partial R2" "Implied sigma_skill" "Observations") fmt(2 3 2 0))
+
+--------------------------------------------
+                      (1)             (2)   
+               1st: col.4      2nd: col.4   
+--------------------------------------------
+ln immigra~)        0.069                   
+                  (0.046)                   
+
+ln L (CES ~)                        0.161   
+                                  (0.194)   
+--------------------------------------------
+First-stag~F         2.25            2.25   
+Partial R2                          0.084   
+Implied si~l                        -6.22   
+Observations          132             132   
+--------------------------------------------
+Standard errors in parentheses
+* p<0.10, ** p<0.05, *** p<0.01
+
+. 
+. esttab C_FULL_fs C_FULL_ss using "$TABS/levelN1_${RUN}_T2_freeslope_${TAG}_${Y0}_${Y1}_${STAMP}.tex", ///
+>     replace booktabs nonotes substitute(\_ _) keep(lnHimm lnL) b(3) se(3) star(* 0.10 ** 0.05 *** 0.01) ///
+>     mgroups("O\&P col. 4 FE, slope free", pattern(1 0)                                                  ///
+>             prefix(\multicolumn{@span}{c}{) suffix(}) span erepeat(\cmidrule(lr){@span}))               ///
+>     mtitles("First stage" "2SLS")                                                                       ///
+>     coeflabels(lnHimm "ln immigrant hours (instrument)" lnL "ln(\$L_{akt}\$) (CES composite)")         ///
+>     stats(F1 pR2 sigma N, labels("First-stage F" "Partial \$R^2\$" "Implied \$\sigma_{skill}\$" "Observations") fmt(2 3 2 0)) ///
+>     title("Level N-1 (CORE): O\&P col. 4 fixed effects, slope free (CLASSWKR, $Y0--$Y1; run $RUNDATE)\label{tab:levelN1-CORE-freeslope}") ///
+>     addnotes("Age \$\times\$ year, age \$\times\$ skill and skill \$\times\$ year FE. The slope is not identified (weak first stage) and is NOT used;" ///
+>              "theta is built from these fixed effects with the slope imposed at the col. 3 value." ///
+>              "Robust SE in parentheses. * \$p<0.10\$, ** \$p<0.05\$, *** \$p<0.01\$.")
+(file C:\Users\Erminia\Dropbox\Unemployment_Micro_Macro_Project\Do_files and README/tables/levelN1_CORE_T2_freeslope_classwkr_1994_2026_20261118.tex not found)
+(output written to C:\Users\Erminia\Dropbox\Unemployment_Micro_Macro_Project\Do_files and README/tables/levelN1_CORE_T2_freeslope_classwkr_1994_2026_20261118.tex)
+
+. 
+. 
+. di as text _n "Run finished: `c(current_date)' `c(current_time)'   VERSION: $RUN"
+
+Run finished:  3 Dec 2026 12:09:45   VERSION: CORE
+
+. log close
+      name:  <unnamed>
+       log:  C:\Users\Erminia\Dropbox\Unemployment_Micro_Macro_Project\Do_files and README/logs/OP_n-1_CORE_classwkr_1994_2026.log
+  log type:  text
+ closed on:   3 Dec 2026, 12:09:45
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------

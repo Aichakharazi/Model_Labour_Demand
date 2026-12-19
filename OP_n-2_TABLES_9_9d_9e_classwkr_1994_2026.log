@@ -1,0 +1,467 @@
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+      name:  <unnamed>
+       log:  C:\Users\Erminia\Dropbox\Unemployment_Micro_Macro_Project\Do_files and README/logs/OP_n-2_TABLES_9_9d_9e_classwkr_1994_2026.log
+  log type:  text
+ opened on:   3 Dec 2026, 12:10:54
+
+. 
+. global DATA    "$ROOT/data_clean/cells_levelN2_CORE_classwkr_1994_2026_D_thimp.dta"
+
+. global TABS    "$ROOT/tables"
+
+. global STAMP   "20261120"
+
+. global RUNDATE "20 Nov 2026"
+
+. 
+. di as text "Run started: `c(current_date)' `c(current_time)'   (tables dated $RUNDATE)"
+Run started:  3 Dec 2026 12:10:54   (tables dated 20 Nov 2026)
+
+. di as text "Input: $DATA"
+Input: C:\Users\Erminia\Dropbox\Unemployment_Micro_Macro_Project\Do_files and README/data_clean/cells_levelN2_CORE_classwkr_1994_2026_D_thimp.dta
+
+. 
+. *------------------------------------------------------------------------------
+. * Helper: first stage and second stage of ONE IV specification (CTRL optional)
+. *------------------------------------------------------------------------------
+. capture program drop fsss
+
+. program define fsss
+  1.     syntax varlist(min=3 max=3) [if] [aweight/], TAG(string) [CTRL(string)]
+  2.     tokenize `varlist'
+  3.     local y `1'
+  4.     local x `2'
+  5.     local z `3'
+  6.     local wt ""
+  7.     if "`exp'" != "" local wt "[aw=`exp']"
+  8. 
+.     // first stage: x on instrument + controls (same sample, weights, robust SE)
+.     quietly reg `x' `z' `ctrl' `wt' `if', vce(robust)
+  9.     quietly test `z'                      // test of the instrument
+ 10.     estadd scalar F1 = r(F)
+ 11.     estimates store `tag'_fs
+ 12. 
+.     // second stage: 2SLS
+.     quietly ivregress 2sls `y' (`x' = `z') `ctrl' `wt' `if', vce(robust)   // second stage
+ 13.     quietly estat firststage
+ 14.     matrix FS = r(singleresults)
+ 15.     estadd scalar F1    = FS[1,4]         // robust first-stage F
+ 16.     estadd scalar pR2   = FS[1,3]         // partial R2 of the instrument
+ 17.     estadd scalar sigma = -1/_b[`x']      // implied sigma
+ 18.     estimates store `tag'_ss
+ 19. end
+
+. 
+. *==============================================================================
+. * PART 1. N=66 BASELINE (year FE + age FE), used only to check the N=33 slope
+. *==============================================================================
+. use "$DATA", clear
+
+. quietly levelsof year
+
+. assert r(r) == 33
+
+. assert _N == 66                      // 2 age groups x 33 years
+
+. 
+. fsss lnw_age lnL_age lnHimm_age [aw=empcell], tag(A0) ctrl(i.year i.age_cat)
+
+added scalar:
+                 e(F1) =  42.567498
+
+added scalar:
+                 e(F1) =  42.567498
+
+added scalar:
+                e(pR2) =  .6320854
+
+added scalar:
+              e(sigma) =  42.078671
+
+. quietly estimates restore A0_ss
+
+. scalar b66 = _b[lnL_age]
+
+. di as text "N=66 baseline: slope " %9.4f _b[lnL_age] "   SE " %10.6f _se[lnL_age]
+N=66 baseline: slope   -0.0238   SE   0.045474
+
+. di as text "check, baseline slope (reference -0.0238): " %9.4f b66 "   " cond(abs(b66 + 0.0238) < 0.0005, "OK", "MISMATCH")
+check, baseline slope (reference -0.0238):   -0.0238   OK
+
+. 
+. *==============================================================================
+. * PART 2. TABLE 9, N = 33: same regression, one contrast per year
+. *   d ln w = const - (1/sigma_age) d ln L + error. Year effects cancel; the age FE
+. *   become the constant. With weights 1/(1/w_Y + 1/w_M) the SLOPE equals Part 1;
+. *   the SE is larger (33 independent contrasts). A crisis dummy now enters directly,
+. *   as a plain dummy in the differenced regression.
+. *==============================================================================
+. use "$DATA", clear
+
+. keep year age_cat lnw_age lnL_age lnHimm_age empcell
+
+. reshape wide lnw_age lnL_age lnHimm_age empcell, i(year) j(age_cat)    // 1 = young, 2 = middle-aged
+(j = 1 2)
+
+Data                               Long   ->   Wide
+-----------------------------------------------------------------------------
+Number of observations               66   ->   33          
+Number of variables                   6   ->   9           
+j variable (2 values)           age_cat   ->   (dropped)
+xij variables:
+                                lnw_age   ->   lnw_age1 lnw_age2
+                                lnL_age   ->   lnL_age1 lnL_age2
+                             lnHimm_age   ->   lnHimm_age1 lnHimm_age2
+                                empcell   ->   empcell1 empcell2
+-----------------------------------------------------------------------------
+
+. assert _N == 33
+
+. 
+. gen double dw = lnw_age1    - lnw_age2
+
+. gen double dL = lnL_age1    - lnL_age2
+
+. gen double dH = lnHimm_age1 - lnHimm_age2
+
+. gen double wt = 1 / (1/empcell1 + 1/empcell2)
+
+. 
+. fsss dw dL dH [aw=wt], tag(B0)
+
+added scalar:
+                 e(F1) =  48.507143
+
+added scalar:
+                 e(F1) =  48.507143
+
+added scalar:
+                e(pR2) =  .6320854
+
+added scalar:
+              e(sigma) =  42.078671
+
+. quietly estimates restore B0_ss
+
+. di as text "check, N=33 slope equals N=66 slope: " %9.4f _b[dL] " vs " %9.4f b66 "   " cond(abs(_b[dL] - b66) < 1e-5, "OK", "MISMATCH")
+check, N=33 slope equals N=66 slope:   -0.0238 vs   -0.0238   OK
+
+. 
+. * crisis dummies, survey years 2009 and 2021 (income years 2008 and 2020)
+. gen byte cr1 = (year == 2009)
+
+. gen byte cr2 = (year == 2021)
+
+. fsss dw dL dH [aw=wt], tag(B2) ctrl(cr1 cr2)
+
+added scalar:
+                 e(F1) =  43.115415
+
+added scalar:
+                 e(F1) =  43.115415
+
+added scalar:
+                e(pR2) =  .62267464
+
+added scalar:
+              e(sigma) =  49.543611
+
+. 
+. di as text _n "=== TABLE 9 (N=33), survey years 2009 and 2021  [$RUNDATE] ==="
+
+=== TABLE 9 (N=33), survey years 2009 and 2021  [20 Nov 2026] ===
+
+. esttab B0_fs B0_ss B2_fs B2_ss, keep(dH dL cr1 cr2) order(dH dL cr1 cr2) ///
+>     b(3) se(3) star(* 0.10 ** 0.05 *** 0.01) ///
+>     mtitles("1st: no dummies" "2nd: no dummies" "1st: 2009,2021" "2nd: 2009,2021") ///
+>     stats(F1 pR2 sigma N, labels("First-stage F" "Partial R2" "Implied sigma_age" "Observations") fmt(2 3 2 0))
+
+----------------------------------------------------------------------------
+                      (1)             (2)             (3)             (4)   
+             1st: no du~s    2nd: no du~s    1st: 20~2021    2nd: 20~2021   
+----------------------------------------------------------------------------
+dH                  0.226***                        0.227***                
+                  (0.032)                         (0.035)                   
+
+dL                                 -0.024                          -0.020   
+                                  (0.060)                         (0.062)   
+
+cr1                                                -0.015          -0.009** 
+                                                  (0.010)         (0.004)   
+
+cr2                                                 0.008           0.005   
+                                                  (0.011)         (0.006)   
+----------------------------------------------------------------------------
+First-stag~F        48.51           48.51           43.12           43.12   
+Partial R2                          0.632                           0.623   
+Implied si~e                        42.08                           49.54   
+Observations           33              33              33              33   
+----------------------------------------------------------------------------
+Standard errors in parentheses
+* p<0.10, ** p<0.05, *** p<0.01
+
+. 
+. esttab B0_fs B0_ss B2_fs B2_ss using "$TABS/levelN2_T9_N33_2009_2021_${STAMP}.tex", ///
+>     replace booktabs nonotes substitute(\_ _) keep(dH dL cr1 cr2) order(dH dL cr1 cr2) b(3) se(3) star(* 0.10 ** 0.05 *** 0.01) ///
+>     mtitles("1st stage" "2SLS" "1st stage" "2SLS") ///
+>     mgroups("(1) No dummies" "(2) + crisis dummies (2009, 2021)", ///
+>         pattern(1 0 1 0) prefix(\multicolumn{@span}{c}{) suffix(}) span erepeat(\cmidrule(lr){@span})) ///
+>     coeflabels(dH "ln imm. hours (instrument)" dL "Diff. ln(\$L_{at}\$) (CES composite)" ///
+>         cr1 "Dummy, first crisis year (2009)" cr2 "Dummy, second crisis year (2021)") ///
+>     stats(F1 pR2 sigma N, labels("First-stage F" "Partial \$R^2\$" "Implied \$\sigma_{age}\$" "Observations") fmt(2 3 2 0)) ///
+>     title("Level N-2 (N=33): one young-minus-middle-aged contrast per year, with crisis dummies for survey years 2009 and 2021 (CLASSWKR, 1994--2026; run $RUNDATE)\label{tab:n2-9-n33}") ///
+>     addnotes("Every variable is the young (15--30) minus the middle-aged (31--64) value of the same year, so there are 33 observations (one per year). With year and age effects, the N=66 regression 
+> is exactly this differenced regression with a constant and weights \$1/(1/w_{young}+1/w_{mid})\$: the slope is unchanged (\$-0.024\$) and only the SE is larger (0.045 \$\to\$ 0.060). ASEC survey yea
+> r \$t\$ reports wages and hours for year \$t-1\$, so the 2008 and 2020 crises appear in survey years 2009 and 2021. The SE of a single-year dummy is not informative (its observation is fitted exactl
+> y). Robust SE in parentheses. * \$p<0.10\$, ** \$p<0.05\$, *** \$p<0.01\$.")
+(file C:\Users\Erminia\Dropbox\Unemployment_Micro_Macro_Project\Do_files and README/tables/levelN2_T9_N33_2009_2021_20261120.tex not found)
+(output written to C:\Users\Erminia\Dropbox\Unemployment_Micro_Macro_Project\Do_files and README/tables/levelN2_T9_N33_2009_2021_20261120.tex)
+
+. 
+. *==============================================================================
+. * PART 3. TABLE 9d, N = 66: plain crisis dummies (survey years 2009, 2021), year FE DROPPED
+. *   No N=33 version exists: plain dummies and a trend are the same for both age
+. *   groups, so they cancel in the young-minus-middle-aged difference.
+. *==============================================================================
+. use "$DATA", clear
+
+. assert _N == 66
+
+. 
+. foreach v in cr1 cr2 t {
+  2.     capture drop `v'
+  3. }
+
+. gen byte cr1 = (year == 2009)
+
+. gen byte cr2 = (year == 2021)
+
+. gen double t = year - 1994            // linear time trend
+
+. 
+. * (a) age FE + crisis dummies only, no year FE
+. fsss lnw_age lnL_age lnHimm_age [aw=empcell], tag(E1) ctrl(i.age_cat cr1 cr2)
+
+added scalar:
+                 e(F1) =  331.90607
+
+added scalar:
+                 e(F1) =  331.90607
+
+added scalar:
+                e(pR2) =  .72845516
+
+added scalar:
+              e(sigma) =  -.21647251
+
+. * (b) age FE + linear trend + crisis dummies, no year FE
+. fsss lnw_age lnL_age lnHimm_age [aw=empcell], tag(E2) ctrl(i.age_cat t cr1 cr2)
+
+added scalar:
+                 e(F1) =  80.61195
+
+added scalar:
+                 e(F1) =  80.61195
+
+added scalar:
+                e(pR2) =  .4560922
+
+added scalar:
+              e(sigma) =  -3.4354953
+
+. 
+. di as text _n "=== TABLE 9d, survey years 2009 and 2021 (N=66)  [$RUNDATE] ==="
+
+=== TABLE 9d, survey years 2009 and 2021 (N=66)  [20 Nov 2026] ===
+
+. esttab E1_fs E1_ss E2_fs E2_ss, keep(lnHimm_age lnL_age cr1 cr2 t) order(lnHimm_age lnL_age cr1 cr2 t) ///
+>     b(3) se(3) star(* 0.10 ** 0.05 *** 0.01) ///
+>     mtitles("1st: dummies" "2nd: dummies" "1st: trend+dummies" "2nd: trend+dummies") ///
+>     stats(F1 pR2 sigma N, labels("First-stage F" "Partial R2" "Implied sigma_age" "Observations") fmt(2 3 2 0))
+
+----------------------------------------------------------------------------
+                      (1)             (2)             (3)             (4)   
+             1st: dummies    2nd: dummies    1st: trend~s    2nd: trend~s   
+----------------------------------------------------------------------------
+lnHimm_age          0.204***                        0.197***                
+                  (0.011)                         (0.022)                   
+
+lnL_age                             4.620***                        0.291** 
+                                  (0.335)                         (0.136)   
+
+cr1                -0.008           0.005          -0.008           0.024***
+                  (0.006)         (0.026)         (0.006)         (0.005)   
+
+cr2                -0.012***        0.313***       -0.014**         0.009   
+                  (0.004)         (0.104)         (0.007)         (0.013)   
+
+t                                                   0.000           0.030***
+                                                  (0.001)         (0.001)   
+----------------------------------------------------------------------------
+First-stag~F       331.91          331.91           80.61           80.61   
+Partial R2                          0.728                           0.456   
+Implied si~e                        -0.22                           -3.44   
+Observations           66              66              66              66   
+----------------------------------------------------------------------------
+Standard errors in parentheses
+* p<0.10, ** p<0.05, *** p<0.01
+
+. 
+. esttab E1_fs E1_ss E2_fs E2_ss using "$TABS/levelN2_T9d_2009_2021_${STAMP}.tex", ///
+>     replace booktabs nonotes substitute(\_ _) ///
+>     keep(lnHimm_age lnL_age cr1 cr2 t) order(lnHimm_age lnL_age cr1 cr2 t) b(3) se(3) star(* 0.10 ** 0.05 *** 0.01) ///
+>     mtitles("1st stage" "2SLS" "1st stage" "2SLS") ///
+>     mgroups("(1) Age FE + dummies" "(2) Age FE + trend + dummies", pattern(1 0 1 0) ///
+>         prefix(\multicolumn{@span}{c}{) suffix(}) span erepeat(\cmidrule(lr){@span})) ///
+>     coeflabels(lnHimm_age "ln imm. hours (instrument)" lnL_age "ln(\$L_{at}\$) (CES composite)" ///
+>         cr1 "Dummy, survey year 2009" cr2 "Dummy, survey year 2021" t "Linear trend (years since 1994)") ///
+>     stats(F1 pR2 sigma N, labels("First-stage F" "Partial \$R^2\$" "Implied \$\sigma_{age}\$" "Observations") fmt(2 3 2 0)) ///
+>     title("Level N-2 with plain crisis dummies (survey years 2009, 2021), year effects dropped (CLASSWKR, 1994--2026; run $RUNDATE)\label{tab:n2-9d}") ///
+>     addnotes("ASEC survey year \$t\$ reports wages and hours of year \$t-1\$, so the 2008 and 2020 crises appear in survey years 2009 and 2021. Year fixed effects are replaced by plain dummies, with
+>  and without a linear trend; age fixed effects, employment weights and robust SE throughout. The slope on ln \$L_{at}\$ is positive, so the implied \$\sigma_{age}\$ is negative and not admissible. W
+> ages are in current (nominal) dollars and are not deflated: this is harmless in the specifications with year effects, which absorb the common price level, but in this table, where year effects are d
+> ropped, nominal wage growth is not absorbed. These columns are therefore exploratory checks of specifications without year effects, not preferred estimates. N=66 only. * \$p<0.10\$, ** \$p<0.05\$, *
+> ** \$p<0.01\$.")
+(file C:\Users\Erminia\Dropbox\Unemployment_Micro_Macro_Project\Do_files and README/tables/levelN2_T9d_2009_2021_20261120.tex not found)
+(output written to C:\Users\Erminia\Dropbox\Unemployment_Micro_Macro_Project\Do_files and README/tables/levelN2_T9d_2009_2021_20261120.tex)
+
+. 
+. *==============================================================================
+. * PART 4. TABLE 9e: TREND ONLY (age FE + linear trend, NO crisis dummies, no year FE)
+. *   Trend-only has no dummies, so the crisis timing does not matter.
+. *==============================================================================
+. use "$DATA", clear
+
+. assert _N == 66
+
+. 
+. capture drop t
+
+. gen double t = year - 1994
+
+. 
+. di as text _n "==== TREND ONLY: age FE + linear trend, no crisis dummies ===="
+
+==== TREND ONLY: age FE + linear trend, no crisis dummies ====
+
+. ivregress 2sls lnw_age (lnL_age = lnHimm_age) i.age_cat c.t [aw=empcell], vce(robust)
+(sum of wgt is   4.9110e+09)
+
+Instrumental variables 2SLS regression            Number of obs   =         66
+                                                  Wald chi2(3)    =    7070.42
+                                                  Prob > chi2     =     0.0000
+                                                  R-squared       =     0.9911
+                                                  Root MSE        =     .03519
+
+--------------------------------------------------------------------------------------
+                     |               Robust
+             lnw_age | Coefficient  std. err.      z    P>|z|     [95% conf. interval]
+---------------------+----------------------------------------------------------------
+             lnL_age |   .2899266    .130403     2.22   0.026     .0343414    .5455118
+                     |
+             age_cat |
+Middle-aged (31-64)  |   .1323553   .1446819     0.91   0.360     -.151216    .4159266
+                   t |   .0302079   .0007958    37.96   0.000     .0286482    .0317676
+               _cons |  -4.564564   3.064913    -1.49   0.136    -10.57168    1.442556
+--------------------------------------------------------------------------------------
+Instrumented: lnL_age
+ Instruments: 2.age_cat t lnHimm_age
+
+. estat firststage
+
+  First-stage regression summary statistics
+  --------------------------------------------------------------------------
+               |            Adjusted      Partial       Robust
+      Variable |   R-sq.       R-sq.        R-sq.       F(1,62)   Prob > F
+  -------------+------------------------------------------------------------
+       lnL_age |  0.9962      0.9960       0.4696       91.0095    0.0000
+  --------------------------------------------------------------------------
+
+
+. 
+. * same regression stored as first stage | second stage for the table
+. fsss lnw_age lnL_age lnHimm_age [aw=empcell], tag(T1) ctrl(i.age_cat t)
+
+added scalar:
+                 e(F1) =  91.009469
+
+added scalar:
+                 e(F1) =  91.009469
+
+added scalar:
+                e(pR2) =  .46958131
+
+added scalar:
+              e(sigma) =  -3.4491487
+
+. 
+. di as text _n "=== TABLE 9e: trend only, alongside the 9d columns  [$RUNDATE] ==="
+
+=== TABLE 9e: trend only, alongside the 9d columns  [20 Nov 2026] ===
+
+. esttab E1_fs E1_ss E2_fs E2_ss T1_fs T1_ss, keep(lnHimm_age lnL_age cr1 cr2 t) order(lnHimm_age lnL_age cr1 cr2 t) ///
+>     b(3) se(3) star(* 0.10 ** 0.05 *** 0.01) ///
+>     mtitles("1st: dummies" "2nd: dummies" "1st: trend+dummies" "2nd: trend+dummies" "1st: trend only" "2nd: trend only") ///
+>     stats(F1 pR2 sigma N, labels("First-stage F" "Partial R2" "Implied sigma_age" "Observations") fmt(2 3 2 0))
+
+------------------------------------------------------------------------------------------------------------
+                      (1)             (2)             (3)             (4)             (5)             (6)   
+             1st: dummies    2nd: dummies    1st: trend~s    2nd: trend~s    1st: trend~y    2nd: trend~y   
+------------------------------------------------------------------------------------------------------------
+lnHimm_age          0.204***                        0.197***                        0.199***                
+                  (0.011)                         (0.022)                         (0.021)                   
+
+lnL_age                             4.620***                        0.291**                         0.290** 
+                                  (0.335)                         (0.136)                         (0.130)   
+
+cr1                -0.008           0.005          -0.008           0.024***                                
+                  (0.006)         (0.026)         (0.006)         (0.005)                                   
+
+cr2                -0.012***        0.313***       -0.014**         0.009                                   
+                  (0.004)         (0.104)         (0.007)         (0.013)                                   
+
+t                                                   0.000           0.030***        0.000           0.030***
+                                                  (0.001)         (0.001)         (0.001)         (0.001)   
+------------------------------------------------------------------------------------------------------------
+First-stag~F       331.91          331.91           80.61           80.61           91.01           91.01   
+Partial R2                          0.728                           0.456                           0.470   
+Implied si~e                        -0.22                           -3.44                           -3.45   
+Observations           66              66              66              66              66              66   
+------------------------------------------------------------------------------------------------------------
+Standard errors in parentheses
+* p<0.10, ** p<0.05, *** p<0.01
+
+. 
+. esttab E1_fs E1_ss E2_fs E2_ss T1_fs T1_ss using "$TABS/levelN2_T9e_trend_${STAMP}.tex", ///
+>     replace booktabs nonotes substitute(\_ _) ///
+>     keep(lnHimm_age lnL_age cr1 cr2 t) order(lnHimm_age lnL_age cr1 cr2 t) b(3) se(3) star(* 0.10 ** 0.05 *** 0.01) ///
+>     mtitles("1st stage" "2SLS" "1st stage" "2SLS" "1st stage" "2SLS") ///
+>     mgroups("(1) Age FE + dummies" "(2) Age FE + trend + dummies" "(3) Age FE + trend only", pattern(1 0 1 0 1 0) ///
+>         prefix(\multicolumn{@span}{c}{) suffix(}) span erepeat(\cmidrule(lr){@span})) ///
+>     coeflabels(lnHimm_age "ln imm. hours (instr.)" lnL_age "ln(\$L_{at}\$) (CES comp.)" ///
+>         cr1 "Dummy, survey 2009" cr2 "Dummy, survey 2021" t "Linear trend (since 1994)") ///
+>     stats(F1 pR2 sigma N, labels("First-stage F" "Partial \$R^2\$" "Implied \$\sigma_{age}\$" "Observations") fmt(2 3 2 0)) ///
+>     title("Level N-2: linear trend with and without crisis dummies (survey years 2009, 2021), year effects dropped (CLASSWKR, 1994--2026; run $RUNDATE)\label{tab:n2-9e}") ///
+>     addnotes("Columns (1)--(2) replace the year effects by plain crisis dummies (survey years 2009, 2021), without and with a linear trend; column (3) keeps the age fixed effects and the linear tren
+> d and removes both crisis dummies. Year fixed effects are dropped in all columns; employment weights and robust SE throughout. Wages are in current (nominal) dollars and are not deflated: this is ha
+> rmless in the specifications with year effects, which absorb the common price level, but in this table, where year effects are dropped, nominal wage growth is not absorbed. These columns are therefo
+> re exploratory checks of specifications without year effects, not preferred estimates. N=66 only. The trend-only column contains no crisis dummies, so it does not depend on which years are treated a
+> s crisis years. * \$p<0.10\$, ** \$p<0.05\$, *** \$p<0.01\$.")
+(file C:\Users\Erminia\Dropbox\Unemployment_Micro_Macro_Project\Do_files and README/tables/levelN2_T9e_trend_20261120.tex not found)
+(output written to C:\Users\Erminia\Dropbox\Unemployment_Micro_Macro_Project\Do_files and README/tables/levelN2_T9e_trend_20261120.tex)
+
+. 
+. di as text _n "Tables written to $TABS (stamp $STAMP): T9_N33_2009_2021, T9d_2009_2021, T9e_trend"
+
+Tables written to C:\Users\Erminia\Dropbox\Unemployment_Micro_Macro_Project\Do_files and README/tables (stamp 20261120): T9_N33_2009_2021, T9d_2009_2021, T9e_trend
+
+. di as text _n "Run finished: `c(current_date)' `c(current_time)'"
+
+Run finished:  3 Dec 2026 12:10:56
+
+. log close
+      name:  <unnamed>
+       log:  C:\Users\Erminia\Dropbox\Unemployment_Micro_Macro_Project\Do_files and README/logs/OP_n-2_TABLES_9_9d_9e_classwkr_1994_2026.log
+  log type:  text
+ closed on:   3 Dec 2026, 12:10:56
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
