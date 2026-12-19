@@ -86,7 +86,7 @@ Chi_m_hf_initVV Chi_m_hn_initVV Chi_m_lf_initVV Chi_m_ln_initVV Chi_y_hf_initVV 
  
 % exogenous 
 % zz
-f1 =  - 1/zz * zzVV + 1/zz * 0.85 * zzV  - ddeltaCov ;  % rrhoTFP - ddeltaCov * 1   e1 ; % ssigmaTFP
+f1 =  - zzVV +  0.85 * zzV  - ddeltaCov ;  % rrhoTFP - ddeltaCov * 1   e1 ; % ssigmaTFP
 
 %f2 = - (kkVV -(1-ddelta_K)* kkV ) +   yV -  cmV-  cyV -  coldV;
 f2 = -y_piV + bbeta*  y_piVV - kappa  * margcostV;
@@ -158,7 +158,7 @@ f23 = -l_lntyV  + ((lambdacV *(1-Tax)* e_mV * oy_ln_initV)/(bbeta*y_piV) )^(1/ee
 %f24 =  -e_mV + ( LYV + LMV )/N_ForceV    ;   
 %f24 = - u_mVV  +  de *  e_mV - 0.45 *  u_mV  ;  %+ej * SV     % -x(18) + (1-de)* x(18)  + qqjV * VsV ;
 %f24 = - e_mV  +  (1-0.525) *  ( l_hftyV + l_hntyV + l_lftyV + l_lntyV + l_hftmV + l_hntmV + l_lftmV + l_lntmV)/N_ForceV + 0.45 *  u_m  ;  %+ej * SV     % -x(18) + (1-de)* x(18)  + qqjV * VsV ;
-f24 = - e_mV  +  (1-0.55) *  ( l_hftyV + l_hntyV + l_lftyV + l_lntyV + l_hftmV + l_hntmV + l_lftmV + l_lntmV)/N_ForceV + 0.45 *  u_mV  ;
+f24 = - e_mVV  +  (1-0.03) *  ( l_hftyV + l_hntyV + l_lftyV + l_lntyV + l_hftmV + l_hntmV + l_lftmV + l_lntmV)/N_ForceV + 0.45 *  u_mV  ;
 
 
 
