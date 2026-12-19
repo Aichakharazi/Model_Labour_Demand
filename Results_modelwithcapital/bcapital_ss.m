@@ -75,47 +75,48 @@ c_hftyVV,c_hntyVV,c_lftyVV,c_lntyVV,c_hftmVV,c_hntmVV,c_lftmVV,c_lntmVV] =  bcap
 
 
 eeta       =  1.5;          % 1.5the curvature on the disutility of labor  1-4
-bbeta      =  0.95;       % disocunt factor 
+bbeta      =  0.9879;       % disocunt factor 
 ssigmaTFP  =  0.08 ;        % standard deviation of TFP shock
-rrhoTFP    =  0.95;       % quarterly autocorrelation of TFP shock
+rrhoTFP    =  0.98;       % quarterly autocorrelation of TFP shock
 zz         =  1;
 inzz =  1;
-ddeltaCov =  -0.0017;
+%ddeltaCov =  -0.0017;
+ddeltaCov =  0.0020;
 
 
 %ssp_elas          =  0.076580  ;               % CPS estimated  (robust and with County and year FE)
 %ssp_elas          =   0.087  ;               % CPS estimated  (robust and with County and year FE)
-ssp_elas          =   0.119  ;               % CPS estimated  (robust and with County and year FE)
+ssp_elas          =   -0.28  ;               % CPS estimated  (robust and with County and year FE)
 ssp               = (1/(1+ssp_elas))        % CPS
 
 %sigmaparam_elas   = 0.03924;                 % CPS estimated  (!!!! not robust and with County and year FE)
 %sigmaparam_elas   = 0.026;                 % CPS estimated  (!!!! not robust and with County and year FE)
-sigmaparam_elas   = 0.047;                 % CPS estimated  (!!!! not robust and with County and year FE)
+sigmaparam_elas   = -0.460;                 % CPS estimated  (!!!! not robust and with County and year FE)
 ssigmaparam       = (1/(sigmaparam_elas +1)) % CPS
 
 %xiparam_elas  = 0.07146;                       % CPS estimated  (robust and with County and year FE)
 %xiparam_elas  = 0.097;                       % CPS estimated  (robust and with County and year FE)
-xiparam_elas  = 0.133;                       % CPS estimated  (robust and with County and year FE)
+xiparam_elas  = -0.620;                      % CPS estimated  (robust and with County and year FE)
 xiparam =(1/(xiparam_elas+1))               % CPS
 
 %varrho_elas      = 0.14092;                     % CPS estimated (robust  with and without County and year FE)
 %varrho_elas      = 0.115;                     % CPS estimated (robust  with and without County and year FE)
-varrho_elas      = 0.118;                     % CPS estimated (robust  with and without County and year FE)
+varrho_elas      = -0.073;                     % CPS estimated (robust  with and without County and year FE)
 varrho           = 1/(varrho_elas +1)         % CPS 
 
 %upsilon_elas     = 0.11723 ;                    % CPS estimated (!!!!!not robust and with County and year FE)
 %upsilon_elas     = 0.134 ;                    % CPS estimated (!!!!!not robust and with County and year FE)
-upsilon_elas     = 0.167 ;                    % CPS estimated (!!!!!not robust and with County and year FE)
+upsilon_elas     = -0.073 ;                    % CPS estimated (!!!!!not robust and with County and year FE)
 upsilon          = 1/(upsilon_elas +1)        % CPS 
 
 %varepsilon_elas  = 0.05898;                      % CPS estimated (!!!!!not robust and with County and year FE)
 %varepsilon_elas  = 0.109;                      % CPS estimated (!!!!!not robust and with County and year FE)
-varepsilon_elas  = 0.126;                      % CPS estimated (!!!!!not robust and with County and year FE)
+varepsilon_elas  = -0.073;                      % CPS estimated (!!!!!not robust and with County and year FE)
 varepsilon       = 1/(varepsilon_elas +1)      % CPS 
 
 %zetaparam_elas   = 0.11216;                      % CPS estimated (not robust (significant only) without County and year FE)
 %zetaparam_elas   = 0.167;                      % CPS estimated (not robust (significant only) without County and year FE)
-zetaparam_elas   = 0.187;                      % CPS estimated (not robust (significant only) without County and year FE)
+zetaparam_elas   = -0.073;                      % CPS estimated (not robust (significant only) without County and year FE)
 zetaparam        = 1/(zetaparam_elas +1)       % CPS
 
 rs               =  (1/bbeta)-1;
@@ -126,205 +127,89 @@ alp =  0.5;
 de =  0.025;
 
 
-aalpha      = 0.25;       % CPS youth labor share  0.232/(0.232+0.692)= 0.25
+aalpha      = 0.2376;       % CPS youth labor share  0.232/(0.232+0.692)= 0.25
 % middle aged
-theta_hf  = 0.07;    % CPS high skill foreign labor share
-theta_hn  = 0.35;    % CPS high skill native labor share
-theta_lf  = 0.11;    % CPS low skill foreign labor share
-theta_ln  = 0.47;    % CPS low skill native labor share
+theta_hf  = 0.0959;    % CPS high skill foreign labor share
+theta_hn  = 0.3620;    % CPS high skill native labor share
+theta_lf  = 0.1236;    % CPS low skill foreign labor share
+theta_ln  = 0.4185;    % CPS low skill native labor share
 
 % Youth Labor supply
 
-phi_hf    = 0.04;      % CPS high skill foreign labor share
-phi_hn    = 0.25;      % CPS high skill native labor share
-phi_lf    = 0.08;      % CPS low skill foreign labor share
-phi_ln    = 0.64;      % CPS low skill native labor share
-
-lambdac =    0.9336
-
-
-cm =    1.0175
-
-
-cy =    1.0175
-
-
-cold =    1.0175
-
-
-LM =    1.0175
-
-
-LY =    0.3392
-
-
-yss =    3.1930
-
-
-omegam =   8.3767e-04
-
-
-omegay =   1.6121e-04
-
-
-oy_hf_init =   6.1576e-05
-
-
-oy_hn_init =   1.1528e-04
-
-
-oy_lf_init =   7.0243e-05
-
-
-oy_ln_init =   2.0351e-04
-
-
-om_hf_init =   1.0503e-04
-
-
-om_hn_init =   3.4052e-04
-
-
-om_lf_init =   1.4877e-04
-
-
-om_ln_init =  4.6809e-04
-
-
-N_Force =    1.4281
-
-
-margcost =   3.4452e-04
-
-
-l_hfty =    0.1786
-
-
-l_hnty =    0.2712
-
-
-l_lfty =    0.1949
-
-
-l_lnty =    0.3962
-
-
-l_hftm =    0.2549
-
-
-l_hntm =    0.5584
-
-
-l_lftm =    0.3215
-
-
-l_lntm =    0.6903
-
-
-Sfe =    0.0270
-
-
-ms =    0.0357
-
-
-thigtness =    1.7500
-
-
-Vs =    0.0472
-
-
-qqj =    0.7559
-
-
-kk =    5.6159
-
-
-y_pi =   7.6198e-04
-
-
-c_hfty =    1.0175
-
-
-c_hnty =    1.0175
-
-
-c_lfty =    1.0175
-
-
-c_lnty =   1.0175
-
-
-c_hftm =    1.0175
-
-
-c_hntm =    1.0175
-
-
-c_lftm =    1.0175
-
-
-c_lntm =    1.0175
-
-
-c_hftyVV =   1.0175
-
-
-c_hntyVV =    1.0175
-
-
-c_lftyVV =    1.0175
-
-
-c_lntyVV =    1.0175
-
-
-c_hftmVV =    1.0175
-
-
-c_hntmVV =    1.0175
-
-
-c_lftmVV =    1.0175
-
-
-c_lntmVV =    1.0175
-
-
-c_hftyV =    1.0175
-
-
-c_hntyV =   1.0175
-
-
-c_lftyV =   1.0175
-
-
-c_lntyV =    1.0175
-
-
-c_hftmV =   1.0175
-
-
-c_hntmV =    1.0175
-
-
-c_lftmV =    1.0175
-
-
-c_lntmV =    1.0175
-
-
-
-
-
-
-
-
-
-
-
-
-
+phi_hf    = 0.0471;      % CPS high skill foreign labor share
+phi_hn    = 0.2877;      % CPS high skill native labor share
+phi_lf    = 0.0827;      % CPS low skill foreign labor share
+phi_ln    = 0.5824;      % CPS low skill native labor share
+
+
+
+
+
+
+
+
+
+
+
+
+lambdac = 0.7635
+cm =   1.2442
+cy =  1.2442
+cold = 1.2442
+LM =  1.2442
+LY = 0.4147
+yss = 3.9044
+omegam = 0.0015
+omegay =  2.9496e-04
+oy_hf_init = 3.7433e-05
+oy_hn_init =  1.3956e-04
+oy_lf_init =  5.0479e-05
+oy_ln_init = 3.0998e-04
+om_hf_init = 1.0505e-04
+om_hn_init =  5.1024e-04
+om_lf_init =  1.6632e-04
+om_ln_init =  7.2433e-04
+N_Force =  1.7281
+margcost =  4.8494e-04
+l_hfty =  0.1047
+l_hnty =  0.2518
+l_lfty =  0.1278
+l_lnty = 0.4287
+l_hftm =  0.2084
+l_hntm =  0.5977
+l_lftm = 0.2831
+l_lntm = 0.7549
+Sfe =  0.0327
+ms = 0.0432
+thigtness = 1.7500
+Vs =   0.0572
+qqj =  0.7559
+kk = 6.8672
+y_pi = 8.5204e-04
+c_hfty = 1.2442
+c_hnty =   1.2442
+c_lfty = 1.2442
+c_lnty =  1.2442
+c_hftm =   1.2442
+c_hntm = 1.2442
+c_lftm =  1.2442
+c_lntm =   1.2442
+c_hftyVV = 1.2442
+c_hntyVV =  1.2442
+c_lftyVV = 1.2442
+c_lntyVV =  1.2442
+c_hftmVV =  1.2442
+c_hntmVV = 1.2442
+c_lftmVV =  1.2442
+c_lntmVV =  1.2442
+c_hftyV =   1.2442
+c_hntyV = 1.2442
+c_lftyV = 1.2442
+c_lntyV =  1.2442
+c_hftmV = 1.2442
+c_hntmV = 1.2442
+c_lftmV =    1.2442
+c_lntmV =   1.2442
 
 
 
@@ -363,9 +248,9 @@ om_init_pi =  1;
 
 
 
-%bbeta3 =  0.95;
+%bbeta3 = 0.9879;
 %theta =  0.75;
-kappa =  0.0958 ; % (1-theta)*(1-bbeta3*theta)/theta;
+kappa =  0.0864 ; % (1-theta)*(1-bbeta3*theta)/theta;
 
 
 
@@ -373,7 +258,7 @@ kappa =  0.0958 ; % (1-theta)*(1-bbeta3*theta)/theta;
 
 ddelta_K =  0.025;
 %alpha_cob = 0.800000000000000;
-alpha_cob =0.30;  % 0.62-0.58
+alpha_cob =0.60;  % 0.62-0.58
 
 %xx1 = 0.698913284594963;
 Inves =   ddelta_K* kk ;

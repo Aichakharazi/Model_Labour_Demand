@@ -2,7 +2,7 @@
 %(c) Stephanie Schmitt-Grohe and Martin Uribe
 %Date July 17, 2001, revised 22-Oct-2004
 
-[fx,fxp,fy,fyp,fypyp,fypy,fypxp,fypx,fyyp,fyy,fyxp,fyx,fxpyp,fxpy,fxpxp,fxpx,fxyp,fxy,fxxp,fxx,f] = bcapital_model;
+[fx,fxp,fy,fyp,fypyp,fypy,fypxp,fypx,fyyp,fyy,fyxp,fyx,fxpyp,fxpy,fxpxp,fxpx,fxyp,fxy,fxxp,fxx,f] = Endobcapital_model;
 
 %Numerical Evaluation
 %Steady State and Parameter Values
@@ -141,6 +141,7 @@ num_eval
 
 x0=zeros(size(hx,1),1);
 x0(5)=-1; % shock to productivity  + ddeltaCov
+%x0(5)=-10; % shock to productivity  + ddeltaCov
 
 eta = [1 1 1 1 1]';
 

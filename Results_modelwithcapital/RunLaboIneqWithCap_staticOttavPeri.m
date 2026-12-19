@@ -140,7 +140,8 @@ num_eval
 
 
 x0=zeros(size(hx,1),1);
-x0(5)=-1.0017; % shock to productivity  + ddeltaCov
+x0(5)=-1; % shock to productivity  + ddeltaCov
+%x0(5)=-10; % shock to productivity  + ddeltaCov
 
 eta = [1 1 1 1 1]';
 
