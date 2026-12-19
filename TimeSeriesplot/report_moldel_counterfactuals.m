@@ -1,6 +1,7 @@
 %% Report results with ub   checked
 % Specify the full path to your data file
-fullPath = 'C:/Users/ak922/Dropbox/Unemployment_Micro_Macro_Project/raw_data/US/Code_Summary_Statistics_Plots_USQCEW/Static_version_ModelCounterfactual/Results_modelwithgovernmnetandwelfareanalysis/wealfareanalysis/StaticLaborIneq_modelWithCapGOVUB.mat'
+fullPath = 'C:/Users/u2471476/Dropbox/Unemployment_Micro_Macro_Project/raw_data/US/Code_Summary_Statistics_Plots_USQCEW/Static_version_ModelCounterfactual/Results_modelwithgovernmnetandwelfareanalysis/wealfareanalysis/StaticLaborIneq_modelWithCapGOVUB.mat'
+%fullPath = 'C:/Users/u2471476/Dropbox/Unemployment_Micro_Macro_Project/raw_data/US/Code_Summary_Statistics_Plots_USQCEW/Static_version_ModelCounterfactual/Results_modelwithgovernmnetandwelfareanalysis/wealfareanalysis/StaticLaborIneq_modelWithCapGOVUB.mat'
 
 % fullPath = 'C:/Users/ak922/Dropbox/Al_Bz/MATLAB/laborMicroMacroP/quality/Results_modelwithgovernmnetandwelfareanalysis/WithUBnutnotutility.mat'
 
@@ -19,34 +20,35 @@ data1= load(fullPath);
 
 
 % Specify the full path to your data file
-fullPath3 = 'C:/Users/ak922/Dropbox/Unemployment_Micro_Macro_Project/raw_data/US/Code_Summary_Statistics_Plots_USQCEW/Static_version_ModelCounterfactual/Results_modelwithcapital/StaticLaborIneq_modelWithCap.mat';
+fullPath3 = 'C:/Users/u2471476/Dropbox/Unemployment_Micro_Macro_Project/raw_data/US/Code_Summary_Statistics_Plots_USQCEW/Static_version_ModelCounterfactual/Results_modelwithcapital/StaticLaborIneq_modelWithCap.mat';
+
 % Use the load function to load data from the specified path
 data3 = load(fullPath3);
 %% REPORT RESULTS moldel without capital  checked
 
 % Specify the full path to your data file
-fullPath4 =  'C:/Users/ak922/Dropbox/Unemployment_Micro_Macro_Project/raw_data/US/Code_Summary_Statistics_Plots_USQCEW/Static_version_ModelCounterfactual/Results_modelwithoutcapital/StaticLaborIneq_modelWithouCap.mat';
+fullPath4 =  'C:/Users/u2471476/Dropbox/Unemployment_Micro_Macro_Project/raw_data/US/Code_Summary_Statistics_Plots_USQCEW/Static_version_ModelCounterfactual/Results_modelwithoutcapital/StaticLaborIneq_modelWithouCap.mat';
 % Use the load function to load data from the specified path
 data4 = load(fullPath4);
 
 %% REPORT RESULTS moldel   %%  with capital and inelastic labor supply  checked
 
 % Specify the full path to your data file
-fullPath7 =  'C:/Users/ak922/Dropbox/Unemployment_Micro_Macro_Project/raw_data/US/Code_Summary_Statistics_Plots_USQCEW/Static_version_ModelCounterfactual/Results_modelwithinelasticlabor/StaticLaborIneq_modelWithCap_Inelasticlabor.mat';
+fullPath7 =  'C:/Users/u2471476/Dropbox/Unemployment_Micro_Macro_Project/raw_data/US/Code_Summary_Statistics_Plots_USQCEW/Static_version_ModelCounterfactual/Results_modelwithinelasticlabor/StaticLaborIneq_modelWithCap_Inelasticlabor.mat';
 % Use the load function to load data from the specified path
 data7 = load(fullPath7);
 
 % 
-%% report results without covid shock checked
+%% report results without covid shock checked -endo
 
-fullPath5 =  'C:/Users/ak922/Dropbox/Unemployment_Micro_Macro_Project/raw_data/US/Code_Summary_Statistics_Plots_USQCEW/Static_version_ModelCounterfactual/Results_modelwithcapital/StaticLaborIneq_modelWithCapWCovid.mat';
+fullPath5 =  'C:/Users/u2471476/Dropbox/Unemployment_Micro_Macro_Project/raw_data/US/Code_Summary_Statistics_Plots_USQCEW/Static_version_ModelCounterfactual/Results_modelwithcapital/StaticLaborIneq_modelWithCapWCovid.mat';
 % Use the load function to load data from the specified path
 data5 = load(fullPath5);
 
 
 
 %% based on ottaviano perri estimates  checked
-fullPath6 = 'C:/Users/ak922/Dropbox/Unemployment_Micro_Macro_Project/raw_data/US/Code_Summary_Statistics_Plots_USQCEW/Static_version_ModelCounterfactual/Results_modelwithcapital/StaticLaborIneq_modelWithCapOttavPeri.mat';
+fullPath6 = 'C:/Users/u2471476/Dropbox/Unemployment_Micro_Macro_Project/raw_data/US/Code_Summary_Statistics_Plots_USQCEW/Static_version_ModelCounterfactual/Results_modelwithcapital/StaticLaborIneq_modelWithCapOttavPeri.mat';
 data6 = load(fullPath6);
 
 
@@ -238,8 +240,9 @@ axis tight;
 ax = gca;
 ax.YAxis.Exponent = 0;
 ax.FontSize = 16; 
-ylim([-3.5 0.1])
+ylim([-1.5 0.1])
 legend({'Middle aged','Young'},'FontSize',20,'Location','best')
+grid on
 
 
 
@@ -262,8 +265,10 @@ axis tight;
 ax = gca;
 ax.YAxis.Exponent = 0;
 ax.FontSize = 16; 
-ylim([-3.5 0.1])
+ylim([-1.5 0.1])
 legend({'Middle aged','Young'},'FontSize',20,'Location','best')
+grid on
+
 
 subplot(2,2,3)
 %plot(1:T,data3.IRF(1:T,27)*10,"-.",'LineWidth',3,'Color', '#0F95D7'); hold on;
@@ -283,8 +288,9 @@ axis tight;
 ax = gca;
 ax.YAxis.Exponent = 0;
 ax.FontSize = 16; 
-ylim([-3.5 0.1])
+ylim([-1.5 0.1])
 legend({'Middle aged','Young'},'FontSize',20,'Location','best')
+grid on
 
 subplot(2,2,4)
 %plot(1:T,data3.IRF(1:T,28)*10,"-.",'LineWidth',3,'Color', '#0F95D7'); hold on
@@ -304,8 +310,9 @@ axis tight;
 ax = gca;
 ax.YAxis.Exponent = 0;
 ax.FontSize = 16; 
-ylim([-3.5 0.1])
+ylim([-1.5 0.1])
 legend({'Middle aged','Young'},'FontSize',20,'Location','best')
+grid on
 
 % the shock: affect negatively wages and hours decreases
 
@@ -342,7 +349,8 @@ axis tight;
 ax = gca;
 ax.YAxis.Exponent = 0;
 ax.FontSize = 10; 
-ylim([-3.5 0.1])
+ylim([-1.5 0.1])
+grid on
 
 
 subplot(2,4,2)
@@ -365,7 +373,8 @@ axis tight;
 ax = gca;
 ax.YAxis.Exponent = 0;
 ax.FontSize = 10; 
-ylim([-3.5 0.1])
+ylim([-1.5 0.1])
+grid on
 
 
 
@@ -388,7 +397,8 @@ axis tight;
 ax = gca;
 ax.YAxis.Exponent = 0;
 ax.FontSize = 10; 
-ylim([-3.5 0.1])
+ylim([-1.5 0.1])
+grid on
 
 
 subplot(2,4,4)
@@ -412,7 +422,8 @@ axis tight;
 ax = gca;
 ax.YAxis.Exponent = 0;
 ax.FontSize = 10; 
-ylim([-3.5 0.1])
+ylim([-1.5 0.1])
+grid on
 
 subplot(2,4,5)
 plot(1:T,data3.IRF(1:T,23)*10,'LineWidth',3,'Color', '#0F5C8C'); hold on;
@@ -434,7 +445,8 @@ axis tight;
 ax = gca;
 ax.YAxis.Exponent = 0;
 ax.FontSize = 10; 
-ylim([-3.5 0.1])
+ylim([-1.5 0.1])
+grid on
 
 
 
@@ -458,7 +470,8 @@ axis tight;
 ax = gca;
 ax.YAxis.Exponent = 0;
 ax.FontSize = 10; 
-ylim([-3.5 0.1])
+ylim([-1.5 0.1])
+grid on
 
 
 
@@ -480,7 +493,8 @@ axis tight;
 ax = gca;
 ax.YAxis.Exponent = 0;
 ax.FontSize = 10; 
-ylim([-3.5 0.1])
+ylim([-1.5 0.1])
+grid on
 
 
 subplot(2,4,8)
@@ -503,7 +517,8 @@ axis tight;
 ax = gca;
 ax.YAxis.Exponent = 0;
 ax.FontSize = 10; 
-ylim([-3.5 0.1])
+ylim([-1.5 0.1])
+grid on
 
 
 
@@ -533,6 +548,7 @@ ax = gca;
 ax.YAxis.Exponent = 0;
 ax.FontSize = 16; 
 ylim([-5.5 0.1])
+grid on
 
 legend({'Middle aged','Young'},'FontSize',20,'Location','best')
 
@@ -554,6 +570,7 @@ ax.YAxis.Exponent = 0;
 ax.FontSize = 16; 
 ylim([-5.5 0.1])
 legend({'Middle aged','Young'},'FontSize',20,'Location','best')
+grid on
 
 subplot(2,2,3)
 plot(1:T,data3.IRF(1:T,19)*10,"-.",'LineWidth',3,'Color', '#0F95D7'); hold on;
@@ -572,6 +589,7 @@ ax = gca;
 ax.YAxis.Exponent = 0;
 ax.FontSize = 16; 
 ylim([-5.5 0.1])
+grid on
 
 legend({'Middle aged','Young'},'FontSize',20,'Location','best')
 
@@ -590,6 +608,7 @@ ax = gca;
 ax.YAxis.Exponent = 0;
 ax.FontSize = 16; 
 ylim([-5.5 0.1])
+grid on
 
 legend({'Middle aged','Young'},'FontSize',20,'Location','best')
 
@@ -626,6 +645,7 @@ ax = gca;
 ax.YAxis.Exponent = 0;
 ax.FontSize = 10; 
 ylim([-5.5 0.1])
+grid on
 
 
 subplot(2,4,2)
@@ -650,6 +670,7 @@ ax = gca;
 ax.YAxis.Exponent = 0;
 ax.FontSize = 10; 
 ylim([-5.5 0.1])
+grid on
 
 
 
@@ -674,6 +695,7 @@ ax = gca;
 ax.YAxis.Exponent = 0;
 ax.FontSize = 10; 
 ylim([-5.5 0.1])
+grid on
 
 
 subplot(2,4,4)
@@ -698,6 +720,8 @@ ax = gca;
 ax.YAxis.Exponent = 0;
 ax.FontSize = 10; 
 ylim([-5.5 0.1])
+grid on
+
 
 subplot(2,4,5)
 plot(1:T,data3.IRF(1:T,19)*10,'LineWidth',3,'Color', '#0F5C8C'); hold on;
@@ -720,6 +744,7 @@ ax.YAxis.Exponent = 0;
 ax.FontSize = 10; 
 ylim([-5.5 0.1])
 
+grid on
 
 
 subplot(2,4,6)
@@ -744,6 +769,7 @@ ax.YAxis.Exponent = 0;
 ax.FontSize = 10; 
 ylim([-5.5 0.1])
 
+grid on
 
 
 subplot(2,4,7)
@@ -766,6 +792,7 @@ ax.YAxis.Exponent = 0;
 ax.FontSize = 10; 
 ylim([-5.5 0.1])
 
+grid on
 
 subplot(2,4,8)
 
@@ -788,6 +815,7 @@ ax = gca;
 ax.YAxis.Exponent = 0;
 ax.FontSize = 10; 
 ylim([-5.5 0.1])
+grid on
 
 
 
@@ -829,7 +857,8 @@ axis tight;
 ax = gca;
 ax.YAxis.Exponent = 0;
 ax.FontSize = 10; 
-ylim([-2.5 1])
+ylim([-4.5 1])
+grid on
 
 %legend({'wo UB','with UB'},'FontSize',10,'Location','best')
 
@@ -852,6 +881,7 @@ ax = gca;
 ax.YAxis.Exponent = 0;
 ax.FontSize = 10; 
 ylim([-2.5 1])
+grid on
 
 %legend({'wo UB','with UB'},'FontSize',10,'Location','best')
 
@@ -872,8 +902,9 @@ axis tight;
 ax = gca;
 ax.YAxis.Exponent = 0;
 ax.FontSize = 10; 
-ylim([-2.5 1])
+ylim([-4.5 1])
 legend({'wo UB','with UB'},'FontSize',10,'Location','best')
+grid on
 
 
 subplot(2,4,4)
@@ -896,6 +927,7 @@ ax.YAxis.Exponent = 0;
 ax.FontSize = 10; 
 ylim([-2.5 1])
 %legend({'wo UB','with UB'},'FontSize',10,'Location','best')
+grid on
 
 subplot(2,4,5)
 plot(1:T,data3.IRF(1:T,23)*10,'LineWidth',3,'Color', '#0F5C8C'); hold on;
@@ -914,7 +946,8 @@ axis tight;
 ax = gca;
 ax.YAxis.Exponent = 0;
 ax.FontSize = 10; 
-ylim([-2.5 1])
+ylim([-4.5 1])
+grid on
 
 
 %legend({'wo UB','with UB'},'FontSize',10,'Location','best')
@@ -939,6 +972,7 @@ ax.YAxis.Exponent = 0;
 ax.FontSize = 10; 
 ylim([-2.5 1])
 %legend({'wo UB','with UB'},'FontSize',10,'Location','best')
+grid on
 
 
 
@@ -957,8 +991,9 @@ axis tight;
 ax = gca;
 ax.YAxis.Exponent = 0;
 ax.FontSize = 10; 
-ylim([-2.5 1])
+ylim([-4.5 1])
 %legend({'wo UB','with UB'},'FontSize',10,'Location','best')
+grid on
 
 
 subplot(2,4,8)
@@ -981,6 +1016,7 @@ ax.FontSize = 10;
 ylim([-2.5 1])
 
 legend({'wo UB','with UB'},'FontSize',10,'Location','best')
+grid on
 
 exportgraphics(figure_handle, 'Counterfactual_irfhours.pdf', 'ContentType', 'vector');
 
@@ -1010,7 +1046,8 @@ axis tight;
 ax = gca;
 ax.YAxis.Exponent = 0;
 ax.FontSize = 10; 
-ylim([-5 0.1])
+ylim([-6 0.1])
+grid on
 
 %legend({'wo UB','with UB'},'FontSize',10,'Location','best')
 
@@ -1033,8 +1070,9 @@ axis tight;
 ax = gca;
 ax.YAxis.Exponent = 0;
 ax.FontSize = 10; 
-ylim([-5 0.1])
+ylim([-6 0.1])
 %legend({'wo UB','with UB'},'FontSize',10,'Location','best')
+grid on
 
 
 subplot(2,4,3)
@@ -1054,8 +1092,9 @@ axis tight;
 ax = gca;
 ax.YAxis.Exponent = 0;
 ax.FontSize = 10; 
-ylim([-5 0.1])
+ylim([-6 0.1])
 %legend({'wo UB','with UB'},'FontSize',10,'Location','best')
+grid on
 
 
 subplot(2,4,4)
@@ -1076,8 +1115,9 @@ axis tight;
 ax = gca;
 ax.YAxis.Exponent = 0;
 ax.FontSize = 10; 
-ylim([-5 0.1])
+ylim([-6 0.1])
 %legend({'wo UB','with UB'},'FontSize',10,'Location','best')
+grid on
 
 subplot(2,4,5)
 plot(1:T,data3.IRF(1:T,19)*10,'LineWidth',3,'Color', '#0F5C8C'); hold on;
@@ -1096,7 +1136,8 @@ axis tight;
 ax = gca;
 ax.YAxis.Exponent = 0;
 ax.FontSize = 10; 
-ylim([-5 0.1])
+ylim([-6 0.1])
+grid on
 
 %legend({'wo UB','with UB'},'FontSize',10,'Location','best')
 
@@ -1119,7 +1160,8 @@ axis tight;
 ax = gca;
 ax.YAxis.Exponent = 0;
 ax.FontSize = 10; 
-ylim([-5 0.1])
+ylim([-6 0.1])
+grid on
 
 %legend({'wo UB','with UB'},'FontSize',10,'Location','best')
 
@@ -1140,8 +1182,9 @@ axis tight;
 ax = gca;
 ax.YAxis.Exponent = 0;
 ax.FontSize = 10; 
-ylim([-5 0.1])
+ylim([-6 0.1])
 %legend({'wo UB','with UB'},'FontSize',10,'Location','best')
+grid on
 
 
 subplot(2,4,8)
@@ -1161,9 +1204,10 @@ axis tight;
 ax = gca;
 ax.YAxis.Exponent = 0;
 ax.FontSize = 10; 
-ylim([-5 0.1])
+ylim([-6 0.1])
 
 legend({'wo UB','with UB'},'FontSize',10,'Location','best')
+grid on
 
 exportgraphics(figure_handle, 'Counterfactual_irfwages.pdf', 'ContentType', 'vector');
 
@@ -1205,6 +1249,7 @@ ax = gca;
 ax.YAxis.Exponent = 0;
 ax.FontSize = 10; 
 ylim([-5 0.1])
+grid on
 
 %legend({'Benchmark','OP 2012 estimates'},'FontSize',10,'Location','northwest')
 
@@ -1233,6 +1278,7 @@ ax.YAxis.Exponent = 0;
 ax.FontSize = 10; 
 ylim([-5 0.1])
 %legend({'Benchmark','OP 2012 estimates'},'FontSize',10,'Location','best')
+grid on
 
 
 
@@ -1260,6 +1306,7 @@ ax.YAxis.Exponent = 0;
 ax.FontSize = 10; 
 ylim([-5 0.1])
 %legend({'Benchmark','OP 2012 estimates'},'FontSize',10,'Location','northwest')
+grid on
 
 
 subplot(2,4,4)
@@ -1287,6 +1334,7 @@ ax.YAxis.Exponent = 0;
 ax.FontSize = 10; 
 ylim([-5 0.1])
 %legend({'Benchmark','OP 2012 estimates'},'FontSize',10,'Location','best')
+grid on
 
 subplot(2,4,5)
 plot(1:T,data3.IRF(1:T,23)*10,'LineWidth',3,'Color', '#0F5C8C'); hold on;
@@ -1313,6 +1361,7 @@ ax.FontSize = 10;
 ylim([-5 0.1])
 
 %legend({'Benchmark','OP 2012 estimates'},'FontSize',10,'Location','northwest')
+grid on
 
 
 subplot(2,4,6)
@@ -1339,6 +1388,7 @@ ax.YAxis.Exponent = 0;
 ax.FontSize = 10; 
 ylim([-5 0.1])
 %legend({'Benchmark','OP 2012 estimates'},'FontSize',10,'Location','best')
+grid on
 
 
 
@@ -1363,6 +1413,7 @@ ax = gca;
 ax.YAxis.Exponent = 0;
 ax.FontSize = 10; 
 ylim([-5 0.1])
+grid on
 
 %legend({'Benchmark','OP 2012 estimates'},'FontSize',10,'Location','northwest')
 
@@ -1394,6 +1445,7 @@ ax.FontSize = 10;
 ylim([-5 0.1])
 
 legend({'Benchmark','OP 2012 estimates'},'FontSize',10,'Location','southeast')
+grid on
 
 
 exportgraphics(figure_handle, 'Counterfactual_irfhoursB.pdf', 'ContentType', 'vector');
@@ -1431,6 +1483,7 @@ ax.YAxis.Exponent = 0;
 ax.FontSize = 10; 
 ylim([-5.5 0.1])
 %legend({'Benchmark','OP 2012 estimates'},'FontSize',10,'Location','southeast')
+grid on
 
 
 subplot(2,4,2)
@@ -1460,6 +1513,7 @@ ax.YAxis.Exponent = 0;
 ax.FontSize = 10; 
 ylim([-5.5 0.1])
 %legend({'Benchmark','OP 2012 estimates'},'FontSize',10,'Location','best')
+grid on
 
 
 
@@ -1487,6 +1541,7 @@ ax.YAxis.Exponent = 0;
 ax.FontSize = 10; 
 ylim([-5.5 0.1])
 %legend({'Benchmark','OP 2012 estimates'},'FontSize',10,'Location','southeast')
+grid on
 
 
 
@@ -1515,6 +1570,7 @@ ax.YAxis.Exponent = 0;
 ax.FontSize = 10; 
 ylim([-5.5 0.1])
 %legend({'Benchmark','OP 2012 estimates'},'FontSize',10,'Location','best')
+grid on
 
 
 subplot(2,4,5)
@@ -1541,6 +1597,7 @@ ax.YAxis.Exponent = 0;
 ax.FontSize = 10; 
 ylim([-5.5 0.1])
 %legend({'Benchmark','OP 2012 estimates'},'FontSize',10,'Location','southeast')
+grid on
 
 
 
@@ -1570,6 +1627,7 @@ ax.YAxis.Exponent = 0;
 ax.FontSize = 10; 
 ylim([-5.5 0.1])
 %legend({'Benchmark','OP 2012 estimates'},'FontSize',10,'Location','best')
+grid on
 
 
 
@@ -1595,6 +1653,8 @@ ax = gca;
 ax.YAxis.Exponent = 0;
 ax.FontSize = 10; 
 ylim([-5.5 0.1])
+grid on
+
 %legend({'Benchmark','OP 2012 estimates'},'FontSize',10,'Location','southeast')
 
 
@@ -1624,8 +1684,10 @@ ax = gca;
 ax.YAxis.Exponent = 0;
 ax.FontSize = 10; 
 ylim([-5.5 0.1])
+grid on
 
-legend({'Benchmark','OP 2012 estimates'},'FontSize',10,'Location','northeast')
+
+legend({'Benchmark','OP 2012 estimates'},'FontSize',10,'Location','best')
 
 exportgraphics(figure_handle, 'Counterfactual_irfwagesB.pdf', 'ContentType', 'vector');
 
@@ -1633,83 +1695,81 @@ exportgraphics(figure_handle, 'Counterfactual_irfwagesB.pdf', 'ContentType', 've
 
 
 
-figure_handle = figure('color','w') 
+%figure_handle = figure('color','w') 
+%set(gcf, 'Units', 'Normalized', 'OuterPosition', [0 0 1 1]); 
+figure_handle = figure('Units', 'Pixels', 'Position', [100 100 800 600]);
 
-set(gcf,'Units', 'Normalized','OuterPosition', [0 0 1 1]); 
-set(0,'defaultfigurecolor',[1 1 1]); 
-
-set(gca, 'TickLabelInterpreter', 'latex');
-set(gcf, 'defaulttextinterpreter', 'latex');
-set(groot, 'defaultAxesTickLabelInterpreter', 'latex');  
-set(groot, 'defaultLegendInterpreter', 'latex');
+set(0,'defaultfigurecolor',[1 1 1]) 
+set(0,'defaultaxesfontname','cambria math') 
 
 
 %subplot(1,3,1)
 plot(1:T,data3.IRF(1:T,3)*10,'LineWidth',4,'Color', '#0F5C8C'); hold on;
 plot(1:T,zeros(size(1:T)),'--' ,'LineWidth',4,'Color',[255, 0, 1]/255 ); 
 
-ylabel('% points','FontSize',30,'Interpreter','latex')
-xlabel('Quarters','FontSize',40,'Interpreter','latex');
-t = ' A. unemployment rate  ';
-title(t,'Interpreter','latex')
+ylabel('% points','FontSize',20,'Interpreter','latex')
+xlabel('Quarters','FontSize',20,'Interpreter','latex');
+%t = ' A. unemployment rate  ';
+%title(t,'Interpreter','latex')
 axis tight;  
 ax = gca;
 ax.YAxis.Exponent = 0;
-ax.FontSize = 40; 
-ylim([-0.6 5])
+ax.FontSize = 20; 
+ylim([-0.6 12])
+grid on
+
 exportgraphics(figure_handle, 'Additional_Counterfactual_irfBenchmark1.pdf', 'ContentType', 'vector');
 
 
 
 
-figure_handle = figure('color','w') 
+%figure_handle = figure('color','w') 
+%set(gcf, 'Units', 'Normalized', 'OuterPosition', [0 0 1 1]); 
+figure_handle = figure('Units', 'Pixels', 'Position', [100 100 800 600]);
 
-set(gcf,'Units', 'Normalized','OuterPosition', [0 0 1 1]); % OR figure('Position', [100, 100, 1024, 1200]);
 set(0,'defaultfigurecolor',[1 1 1]) 
+set(0,'defaultaxesfontname','cambria math') 
 
-set(gca,'TickLabelInterpreter','latex')
-set(gcf,'defaulttextinterpreter','latex')
-set(groot,'defaultAxesTickLabelInterpreter','latex');  
-set(groot,'defaultLegendInterpreter','latex');
+
+
 
 %subplot(1,3,2)
 plot(1:T,data3.IRF(1:T,9)*10,'LineWidth',4,'Color', '#0F5C8C'); hold on;
 
 plot(1:T,zeros(size(1:T)),'--' ,'LineWidth',4,'Color',[255, 0, 1]/255 ); 
-ylabel('% deviation from ss','FontSize',30,'Interpreter','latex')
-xlabel('Quarters','FontSize',40,'Interpreter','latex');
-t = ' B. Ouput  ';
-title(t,'Interpreter','latex')
+ylabel('% deviation from ss','FontSize',20,'Interpreter','latex')
+xlabel('Quarters','FontSize',20,'Interpreter','latex');
+%t = ' B. Ouput  ';
+%title(t,'Interpreter','latex')
 axis tight;  
 ax = gca;
 ax.YAxis.Exponent = 0;
-ax.FontSize = 40; 
-ylim([-0.3 0.05])
+ax.FontSize = 20; 
+ylim([-1.5 0.05])
+grid on
+
 exportgraphics(figure_handle, 'Additional_Counterfactual_irfBenchmark2.pdf', 'ContentType', 'vector');
 
 
-figure_handle = figure('color','w') 
+%figure_handle = figure('color','w') 
+%set(gcf, 'Units', 'Normalized', 'OuterPosition', [0 0 1 1]); 
+figure_handle = figure('Units', 'Pixels', 'Position', [100 100 800 600]);
 
- 
-set(gcf,'Units', 'Normalized','OuterPosition', [0 0 1 1]); % OR figure('Position', [100, 100, 1024, 1200]);
 set(0,'defaultfigurecolor',[1 1 1]) 
-
-set(gca,'TickLabelInterpreter','latex')
-set(gcf,'defaulttextinterpreter','latex')
-set(groot,'defaultAxesTickLabelInterpreter','latex');  
-set(groot,'defaultLegendInterpreter','latex');
+set(0,'defaultaxesfontname','cambria math') 
 
 plot(1:T,data3.IRF(1:T,2)*10,'LineWidth',4,'Color', '#0F5C8C'); hold on;
 plot(1:T,zeros(size(1:T)),'--' ,'LineWidth',4,'Color',[255, 0, 1]/255 ); hold on;
-ylabel('% points','FontSize',30,'Interpreter','latex'); hold on;
-xlabel('Quarters','FontSize',40,'Interpreter','latex'); hold on;
-t = ' C. Inflation  ';
-title(t,'Interpreter','latex')
+ylabel('% points','FontSize',20,'Interpreter','latex'); hold on;
+xlabel('Quarters','FontSize',20,'Interpreter','latex'); hold on;
+%t = ' C. Inflation  ';
+%title(t,'Interpreter','latex')
 axis tight;  
 ax = gca;
 ax.YAxis.Exponent = 0;
-ax.FontSize = 40; 
-ylim([-5 0.3])
+ax.FontSize = 20; 
+ylim([-5.5 0.3])
+grid on
 
 
 exportgraphics(figure_handle, 'Additional_Counterfactual_irfBenchmark3.pdf', 'ContentType', 'vector');
@@ -1780,6 +1840,8 @@ ax.YAxis.Exponent = 0;
 ax.FontSize = 10; 
 ylim([-6.5 0.1])
 
+grid on
+
 
 subplot(2,4,2)
 
@@ -1806,6 +1868,7 @@ ax = gca;
 ax.YAxis.Exponent = 0;
 ax.FontSize = 10; 
 ylim([-6.5 0.1])
+grid on
 
 
 
@@ -1828,6 +1891,7 @@ ax = gca;
 ax.YAxis.Exponent = 0;
 ax.FontSize = 10; 
 ylim([-6.5 0.1])
+grid on
 
 
 
@@ -1852,6 +1916,7 @@ ax = gca;
 ax.YAxis.Exponent = 0;
 ax.FontSize = 10; 
 ylim([-6.5 0.1])
+grid on
 
 subplot(2,4,5)
 plot(1:T,data3.IRF(1:T,23)*10,'LineWidth',3,'Color', '#0F5C8C'); hold on;
@@ -1876,6 +1941,7 @@ ax = gca;
 ax.YAxis.Exponent = 0;
 ax.FontSize = 10; 
 ylim([-6.5 0.1])
+grid on
 
 
 
@@ -1899,6 +1965,7 @@ ax = gca;
 ax.YAxis.Exponent = 0;
 ax.FontSize = 10; 
 ylim([-6.5 0.1])
+grid on
 
 
 
@@ -1923,6 +1990,7 @@ ax = gca;
 ax.YAxis.Exponent = 0;
 ax.FontSize = 10; 
 ylim([-6.5 0.1])
+grid on
 
 
 
@@ -1950,6 +2018,7 @@ ax = gca;
 ax.YAxis.Exponent = 0;
 ax.FontSize = 10; 
 ylim([-6.5 0.1])
+grid on
 
 legend({'Benchmark','Inelastic labor'},'FontSize',10,'Location','best')
 
@@ -2001,6 +2070,7 @@ ax = gca;
 ax.YAxis.Exponent = 0;
 ax.FontSize = 10; 
 ylim([-6 5])
+grid on
 
 
 subplot(2,4,2)
@@ -2026,6 +2096,7 @@ ax = gca;
 ax.YAxis.Exponent = 0;
 ax.FontSize = 10; 
 ylim([-6 5])
+grid on
 
 
 
@@ -2058,6 +2129,7 @@ ax = gca;
 ax.YAxis.Exponent = 0;
 ax.FontSize = 10; 
 ylim([-6 5])
+grid on
 
 
 subplot(2,4,4)
@@ -2085,6 +2157,7 @@ ax = gca;
 ax.YAxis.Exponent = 0;
 ax.FontSize = 10; 
 ylim([-6 5])
+grid on
 
 
 
@@ -2111,6 +2184,7 @@ ax = gca;
 ax.YAxis.Exponent = 0;
 ax.FontSize = 10; 
 ylim([-6 5])
+grid on
 
 
 
@@ -2139,6 +2213,7 @@ ax = gca;
 ax.YAxis.Exponent = 0;
 ax.FontSize = 10; 
 ylim([-6 5])
+grid on
 
 
 
@@ -2164,6 +2239,7 @@ ax = gca;
 ax.YAxis.Exponent = 0;
 ax.FontSize = 10; 
 ylim([-6 5])
+grid on
 
 
 subplot(2,4,8)
@@ -2189,6 +2265,7 @@ ax = gca;
 ax.YAxis.Exponent = 0;
 ax.FontSize = 10; 
 ylim([-6 5])
+grid on
 
 legend({'Benchmark','Inelastic labor'},'FontSize',10,'Location','southeast')
 
@@ -2230,7 +2307,8 @@ axis tight;
 ax = gca;
 ax.YAxis.Exponent = 0;
 ax.FontSize = 10; 
-ylim([-2.5 1])
+ylim([-4.5 0.5])
+grid on
 
 %legend({'Benchmark','wo capital'},'FontSize',10,'Location','northwest')
 
@@ -2257,8 +2335,9 @@ axis tight;
 ax = gca;
 ax.YAxis.Exponent = 0;
 ax.FontSize = 10; 
-ylim([-2.5 1])
+ylim([-1.5 0.5])
 %legend({'Benchmark','wo capital '},'FontSize',10,'Location','best')
+grid on
 
 
 
@@ -2284,8 +2363,9 @@ axis tight;
 ax = gca;
 ax.YAxis.Exponent = 0;
 ax.FontSize = 10; 
-ylim([-2.5 1])
+ylim([-4.5 0.5])
 %legend({'Benchmark','wo capital'},'FontSize',10,'Location','northwest')
+grid on
 
 
 subplot(2,4,4)
@@ -2311,8 +2391,9 @@ axis tight;
 ax = gca;
 ax.YAxis.Exponent = 0;
 ax.FontSize = 10; 
-ylim([-2.5 1])
+ylim([-1.5 0.5])
 %legend({'Benchmark','wo capital '},'FontSize',10,'Location','best')
+grid on
 
 subplot(2,4,5)
 plot(1:T,data3.IRF(1:T,23)*10,'LineWidth',3,'Color', '#0F5C8C'); hold on;
@@ -2336,8 +2417,8 @@ axis tight;
 ax = gca;
 ax.YAxis.Exponent = 0;
 ax.FontSize = 10; 
-ylim([-2.5 1])
-
+ylim([-4.5 0.5])
+grid on
 %legend({'Benchmark','wo capital'},'FontSize',10,'Location','northwest')
 
 
@@ -2363,8 +2444,9 @@ axis tight;
 ax = gca;
 ax.YAxis.Exponent = 0;
 ax.FontSize = 10; 
-ylim([-2.5 1])
+ylim([-1.5 0.5])
 %legend({'Benchmark','wo capital '},'FontSize',10,'Location','best')
+grid on
 
 
 
@@ -2388,7 +2470,8 @@ axis tight;
 ax = gca;
 ax.YAxis.Exponent = 0;
 ax.FontSize = 10; 
-ylim([-2.5 1])
+ylim([-4.5 0.5])
+grid on
 
 %legend({'Benchmark','wo capital'},'FontSize',10,'Location','northwest')
 
@@ -2422,9 +2505,10 @@ axis tight;
 ax = gca;
 ax.YAxis.Exponent = 0;
 ax.FontSize = 10; 
-ylim([-2.5 1])
+ylim([-1.5 0.5])
+grid on
 
-legend({'Benchmark','wo capital '},'FontSize',10,'Location','best')
+legend({'Benchmark','w/o capital '},'FontSize',10,'Location','best')
 
 
 
@@ -2443,14 +2527,14 @@ set(0,'defaultaxesfontname','cambria math')
 
 subplot(2,4,1)  
 plot(1:T,data3.IRF(1:T,17)*10,'LineWidth',3,'Color', '#0F5C8C'); hold on;
-plot(1:T,data4.IRF(1:T,16)*1.0e+03,'LineWidth',3,'Color', '#D92344'); hold on;
+plot(1:T,data4.IRF(1:T,16)*1.0e+04,'LineWidth',3,'Color', '#D92344'); hold on;
 
 plot(1:T,zeros(size(1:T)),'--' ,'LineWidth',3,'Color',[255, 0, 1]/255 ); 
 
 % Annotation
 annotation_text = sprintf('%.2f ', data3.IRF(1,17)*10);
 text(2.5, -4, annotation_text, 'FontSize', 12, 'Color', '#0F5C8C', 'Interpreter', 'latex');
-annotation_text2 = sprintf('%.2f', data4.IRF(1,16)*1.0e+03);
+annotation_text2 = sprintf('%.2f', data4.IRF(1,16)*1.0e+04);
 text(2.5, -0.5, annotation_text2, 'FontSize', 12, 'Color', '#D92344', 'Interpreter', 'latex');
 
 ylabel('% deviation from ss','FontSize',20)
@@ -2464,20 +2548,21 @@ axis tight;
 ax = gca;
 ax.YAxis.Exponent = 0;
 ax.FontSize = 10; 
-ylim([-5 1.5])
+ylim([-5 0.5])
+grid on
 
 %legend({'Benchmark','wo capital'},'FontSize',10,'Location','northwest')
 
 subplot(2,4,2)
 
 plot(1:T,data3.IRF(1:T,13)*10,'LineWidth',3,'Color', '#0F5C8C'); hold on;
-plot(1:T,data4.IRF(1:T,12)*1.0e+03,'LineWidth',3,'Color', '#D92344'); hold on;
+plot(1:T,data4.IRF(1:T,12)*1.0e+04,'LineWidth',3,'Color', '#D92344'); hold on;
 
 plot(1:T,zeros(size(1:T)),'--' ,'LineWidth',3,'Color',[255, 0, 1]/255 ); 
 % Annotation
 annotation_text = sprintf('%.2f', data3.IRF(1,13)*10 );
 text(2.5, -4 , annotation_text, 'FontSize', 12, 'Color', '#0F5C8C', 'Interpreter', 'latex');
-annotation_text2 = sprintf('%.2f', data4.IRF(1,12)*1.0e+03 );
+annotation_text2 = sprintf('%.2f', data4.IRF(1,12)*1.0e+04 );
 text(2.5, -0.5 , annotation_text2, 'FontSize', 12, 'Color', '#D92344', 'Interpreter', 'latex');
  
 ylabel('% deviation from ss','FontSize',20)
@@ -2491,21 +2576,22 @@ axis tight;
 ax = gca;
 ax.YAxis.Exponent = 0;
 ax.FontSize = 10; 
-ylim([-5 1.5])
+ylim([-5 0.5])
 %legend({'Benchmark','wo capital '},'FontSize',10,'Location','best')
+grid on
 
 
 
 subplot(2,4,3)
 plot(1:T,data3.IRF(1:T,18)*10,'LineWidth',3,'Color', '#0F5C8C'); hold on;
-plot(1:T,data4.IRF(1:T,17)*1.0e+03,'LineWidth',3,'Color', '#D92344'); hold on;
+plot(1:T,data4.IRF(1:T,17)*1.0e+04,'LineWidth',3,'Color', '#D92344'); hold on;
 
 plot(1:T,zeros(size(1:T)),'--' ,'LineWidth',3,'Color',[255, 0, 1]/255 ); 
 
 % Annotation
 annotation_text = sprintf('%.2f', data3.IRF(1,18)*10);
 text(2.5, -4, annotation_text, 'FontSize', 12, 'Color', '#0F5C8C', 'Interpreter', 'latex');
-annotation_text2 = sprintf('%.2f', data4.IRF(1,17)*1.0e+03);
+annotation_text2 = sprintf('%.2f', data4.IRF(1,17)*1.0e+04);
 text(2.5, -0.5, annotation_text2, 'FontSize', 12, 'Color', '#D92344', 'Interpreter', 'latex');
  
 ylabel('% deviation from ss','FontSize',20)
@@ -2518,20 +2604,21 @@ axis tight;
 ax = gca;
 ax.YAxis.Exponent = 0;
 ax.FontSize = 10; 
-ylim([-5 1.5])
+ylim([-5 0.5])
 %legend({'Benchmark','wo capital'},'FontSize',10,'Location','northwest')
+grid on
 
 
 subplot(2,4,4)
 
 plot(1:T,data3.IRF(1:T,14)*10,'LineWidth',3,'Color', '#0F5C8C'); hold on;
-plot(1:T,data4.IRF(1:T,13)*1.0e+03,'LineWidth',3,'Color', '#D92344'); hold on;
+plot(1:T,data4.IRF(1:T,13)*1.0e+04,'LineWidth',3,'Color', '#D92344'); hold on;
 
 plot(1:T,zeros(size(1:T)),'--' ,'LineWidth',3,'Color',[255, 0, 1]/255 ); 
 % Annotation
 annotation_text = sprintf('%.2f', data3.IRF(1,14)*10);
 text(2.5, -4, annotation_text, 'FontSize', 12, 'Color', '#0F5C8C', 'Interpreter', 'latex');
-annotation_text2 = sprintf('%.2f', data4.IRF(1,13)*1.0e+03);
+annotation_text2 = sprintf('%.2f', data4.IRF(1,13)*1.0e+04);
 text(2.5, -0.5, annotation_text2, 'FontSize', 12, 'Color', '#D92344', 'Interpreter', 'latex');
  
 ylabel('% deviation from ss','FontSize',20)
@@ -2545,18 +2632,19 @@ axis tight;
 ax = gca;
 ax.YAxis.Exponent = 0;
 ax.FontSize = 10; 
-ylim([-5 1.5])
+ylim([-5 0.5])
 %legend({'Benchmark','wo capital '},'FontSize',10,'Location','best')
+grid on
 
 subplot(2,4,5)
 plot(1:T,data3.IRF(1:T,19)*10,'LineWidth',3,'Color', '#0F5C8C'); hold on;
-plot(1:T,data4.IRF(1:T,18)*1.0e+03,'LineWidth',3,'Color', '#D92344'); hold on;
+plot(1:T,data4.IRF(1:T,18)*1.0e+04,'LineWidth',3,'Color', '#D92344'); hold on;
 
 plot(1:T,zeros(size(1:T)),'--' ,'LineWidth',3,'Color',[255, 0, 1]/255 ); 
 % Annotation
 annotation_text = sprintf('%.2f', data3.IRF(1,19)*10);
 text(2.5, -4, annotation_text, 'FontSize', 12, 'Color', '#0F5C8C', 'Interpreter', 'latex');
-annotation_text2 = sprintf('%.2f', data4.IRF(1,18)*1.0e+03);
+annotation_text2 = sprintf('%.2f', data4.IRF(1,18)*1.0e+04);
 text(2.5, -0.5, annotation_text2, 'FontSize', 12, 'Color', '#D92344', 'Interpreter', 'latex');
  
 ylabel('% deviation from ss','FontSize',20)
@@ -2570,7 +2658,8 @@ axis tight;
 ax = gca;
 ax.YAxis.Exponent = 0;
 ax.FontSize = 10; 
-ylim([-5 1.5])
+ylim([-5 0.5])
+grid on
 
 %legend({'Benchmark','wo capital'},'FontSize',10,'Location','northwest')
 
@@ -2578,13 +2667,13 @@ ylim([-5 1.5])
 subplot(2,4,6)
 
 plot(1:T,data3.IRF(1:T,15)*10,'LineWidth',3,'Color', '#0F5C8C'); hold on;
-plot(1:T,data4.IRF(1:T,14)*1.0e+03,'LineWidth',3,'Color', '#D92344'); hold on;
+plot(1:T,data4.IRF(1:T,14)*1.0e+04,'LineWidth',3,'Color', '#D92344'); hold on;
 
 plot(1:T,zeros(size(1:T)),'--' ,'LineWidth',3,'Color',[255, 0, 1]/255 ); 
 % Annotation
 annotation_text = sprintf('%.2f', data3.IRF(1,15)*10);
 text(2.5, -4, annotation_text, 'FontSize', 12, 'Color', '#0F5C8C', 'Interpreter', 'latex');
-annotation_text2 = sprintf('%.2f', data4.IRF(1,14)*1.0e+03);
+annotation_text2 = sprintf('%.2f', data4.IRF(1,14)*1.0e+04);
 text(2.5, -0.5, annotation_text2, 'FontSize', 12, 'Color', '#D92344', 'Interpreter', 'latex');
  
 ylabel('% deviation from ss','FontSize',20)
@@ -2597,20 +2686,21 @@ axis tight;
 ax = gca;
 ax.YAxis.Exponent = 0;
 ax.FontSize = 10; 
-ylim([-5 1.5])
+ylim([-5 0.5])
 %legend({'Benchmark','wo capital '},'FontSize',10,'Location','best')
+grid on
 
 
 
 subplot(2,4,7)
 plot(1:T,data3.IRF(1:T,20)*10,'LineWidth',3,'Color', '#0F5C8C'); hold on
-plot(1:T,data4.IRF(1:T,19)*1.0e+03,'LineWidth',3,'Color', '#D92344'); hold on
+plot(1:T,data4.IRF(1:T,19)*1.0e+04,'LineWidth',3,'Color', '#D92344'); hold on
 
 plot(1:T,zeros(size(1:T)),'--' ,'LineWidth',3,'Color',[255, 0, 1]/255 ); 
 % Annotation
 annotation_text = sprintf('%.2f', data3.IRF(1,20)*10);
 text(2.5, -4, annotation_text, 'FontSize', 12, 'Color', '#0F5C8C', 'Interpreter', 'latex');
-annotation_text2 = sprintf('%.2f', data4.IRF(1,19)*1.0e+03);
+annotation_text2 = sprintf('%.2f', data4.IRF(1,19)*1.0e+04);
 text(5.5, -0.5, annotation_text2, 'FontSize', 12, 'Color', '#D92344', 'Interpreter', 'latex');
  
 ylabel('% deviation from ss','FontSize',20)
@@ -2622,7 +2712,8 @@ axis tight;
 ax = gca;
 ax.YAxis.Exponent = 0;
 ax.FontSize = 10; 
-ylim([-5 1.5])
+ylim([-5 0.5])
+grid on
 
 %legend({'Benchmark','wo capital'},'FontSize',10,'Location','northwest')
 
@@ -2631,7 +2722,7 @@ ylim([-5 1.5])
 subplot(2,4,8)
 
 plot(1:T,data3.IRF(1:T,16)*10,'LineWidth',3,'Color', '#0F5C8C'); hold on
-plot(1:T,data4.IRF(1:T,15)*1.0e+03,'LineWidth',3,'Color', '#D92344'); hold on
+plot(1:T,data4.IRF(1:T,15)*1.0e+04,'LineWidth',3,'Color', '#D92344'); hold on
 
 
 
@@ -2642,7 +2733,7 @@ plot(1:T,zeros(size(1:T)),'--' ,'LineWidth',3,'Color',[255, 0, 1]/255 );
 % Annotation
 annotation_text = sprintf('%.2f', data3.IRF(1,16)*10);
 text(2.5, -4, annotation_text, 'FontSize', 12, 'Color', '#0F5C8C', 'Interpreter', 'latex');
-annotation_text2 = sprintf('%.2f', data4.IRF(1,15)*1.0e+03);
+annotation_text2 = sprintf('%.2f', data4.IRF(1,15)*1.0e+04);
 text(2.5, -0.5, annotation_text2, 'FontSize', 12, 'Color', '#D92344', 'Interpreter', 'latex');
 
 
@@ -2656,9 +2747,10 @@ axis tight;
 ax = gca;
 ax.YAxis.Exponent = 0
 ax.FontSize = 10; 
-ylim([-5 1.5])
+ylim([-5 0.5])
+grid on
 
-legend({'Benchmark','wo capital '},'FontSize',10,'Location','southeast')
+legend({'Benchmark','w/o capital '},'FontSize',10,'Location','southeast')
 
 
 
